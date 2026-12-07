@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Professional resume of Gift Nhlenyama, Data Scientist">
+  <title>Gift Nhlenyama – Senior Data Scientist Resume</title>
+  <link rel="icon" href="1.png" type="image/x-icon">
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary-color: #3498db;
+      --secondary-color: #2c3e50;
+      --accent-color: #e74c3c;
+      --light-bg: #f7f7f7;
+      --dark-text: #2c3e50;
+      --light-text: #7f8c8d;
+      --border-color: #ecf0f1;
+    }
+    
+    /* Reset and base styles */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Roboto', 'Open Sans', sans-serif;
+      background-color: var(--light-bg);
+      color: var(--dark-text);
+      line-height: 1.7;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px; /* Increased width */
+      margin: 2rem auto;
+      background: #fff;
+      padding: 40px;
+      border-radius: 8px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+      position: relative;
+    }
+
+    header::after {
+      content: "";
+      display: block;
+      width: 100px;
+      height: 4px;
+      background: var(--primary-color);
+      margin: 20px auto;
+      border-radius: 2px;
+    }
+
+    header h1 {
+      margin-bottom: 10px;
+      color: var(--secondary-color);
+      font-size: 2.5rem;
+      font-weight: 700;
+    }
+
+    .tagline {
+      font-size: 1.2rem;
+      color: var(--light-text);
+      margin-bottom: 15px;
+      font-weight: 300;
+    }
+
+    .download-button {
+      background: rgba(52, 152, 219, 0.1);
+      color: var(--primary-color);
+      padding: 8px 15px;
+      margin-top: 15px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border: 1px solid rgba(52, 152, 219, 0.2);
+      text-decoration: none;
+      transition: all 0.3s ease;
+      display: inline-block;
+    }
+
+    .download-button:hover {
+      background: var(--primary-color);
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    .contact {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-top: 15px;
+    }
+
+    .contact a {
+      color: var(--primary-color);
+      text-decoration: none;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .contact a:hover {
+      color: var(--accent-color);
+      transform: translateY(-2px);
+    }
+
+    section {
+      margin-bottom: 35px;
+    }
+
+    section h2 {
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 8px;
+      margin-bottom: 20px;
+      color: var(--secondary-color);
+      font-size: 1.5rem;
+      position: relative;
+    }
+
+    section h2::after {
+      content: "";
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 60px;
+      height: 2px;
+      background: var(--primary-color);
+    }
+
+    .skills {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .skills li {
+      background: rgba(52, 152, 219, 0.1);
+      color: var(--primary-color);
+      padding: 8px 15px;
+      margin: 0;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border: 1px solid rgba(52, 152, 219, 0.2);
+      transition: all 0.3s ease;
+    }
+
+    .skills li:hover {
+      background: var(--primary-color);
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    .job {
+      font-family:roboto;
+      margin-bottom: 25px;
+      position: relative;
+      padding-left: 25px;
+    }
+
+    .job::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 5px;
+      height: calc(100% - 10px);
+      width: 3px;
+      background: var(--border-color);
+    }
+
+    .job h3 {
+      margin-bottom: 5px;
+      color: var(--secondary-color);
+      font-size: 1.2rem;
+    }
+
+    .job .date {
+      font-size: 0.9rem;
+      color: var(--light-text);
+      margin-bottom: 12px;
+      
+    }
+
+    .job ul {
+      list-style: none;
+    }
+
+    .job li {
+      position: relative;
+      padding-left: 20px;
+      margin-bottom: 8px;
+    }
+
+    .job li::before {
+      content: "▹";
+      position: absolute;
+      left: 0;
+      color: var(--primary-color);
+    }
+
+    .project {
+      margin-bottom: 20px;
+    }
+
+    .project-title {
+      font-weight: 600;
+      color: var(--secondary-color);
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .project-links {
+      display: flex;
+      gap: 15px;
+    }
+
+    .project-links a {
+      color: var(--primary-color);
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+    }
+
+    .project-links a:hover {
+      color: var(--accent-color);
+    }
+
+    .project-description {
+      color: var(--light-text);
+      margin-bottom: 5px;
+    }
+
+    .project-impact {
+      font-style: italic;
+      color: var(--primary-color);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--light-text);
+      border-top: 1px solid var(--border-color);
+      padding-top: 20px;
+      margin-top: 30px;
+    }
+
+    /* Print styles */
+    @media print {
+      body {
+        background: none;
+        padding: 0;
+        font-size: 12pt;
+      }
+      
+      .container {
+        box-shadow: none;
+        padding: 20px;
+        max-width: 100%;
+      }
+      
+      .contact a::after {
+        content: " (" attr(href) ")";
+        font-size: 0.8em;
+        font-weight: normal;
+      }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .container {
+        padding: 25px;
+      }
+      
+      header h1 {
+        font-size: 2rem;
+      }
+      
+      .contact {
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Gift Nhlenyama</h1>
+      <p class="tagline">Senior Data Scientist | Johannesburg, South Africa</p>
+      <a href="Gift_Nhlenyama_CV.pdf" class="download-button" download>Download Resume</a>
+      <div class="contact">
+        <a href="mailto:qinisodap@gmail.com">
+          <i class="fas fa-envelope"></i> qinisodap@gmail.com
+        </a>
+        <a href="https://github.com/giftnhlenyama" target="_blank" rel="noopener noreferrer">
+          <i class="fab fa-github"></i> github.com/giftnhlenyama
+        </a>
+        <a href="https://www.linkedin.com/in/giftnhlenyama/" target="_blank" rel="noopener noreferrer">
+          <i class="fab fa-linkedin"></i> LinkedIn Profile
+        </a>
+        <a href="tel:+27848701611" target="_blank">
+          <i class="fas fa-phone"></i> +27 84 870 1611
+        </a>
+      </div>
+    </header>
+
+    <section>
+      <h2>Professional Summary</h2>
+      <p>Results-driven Senior Data Scientist with a strong track record of developing machine learning models and data-driven strategies within the financial services industry. Specialized in credit risk modeling, pricing analytics, and aligning analytical insights with business objectives to support strategic decision-making. Proven ability to transform complex data into actionable intelligence that drives revenue growth and reduces risk. Skilled at communicating technical concepts clearly to executive stakeholders.</p>
+    </section>
+
+    <section>
+      <h2>Technical Skills</h2>
+      <ul class="skills">
+        <!-- Programming & Analysis -->
+        <li>Python (Pandas, NumPy, Scikit-learn, TensorFlow, PyTorch, LightGBM, XGBoost, CatBoost)</li>
+        <li>R Studio (Statistical Modeling & Reporting)</li>
+        <li>SAS (Statistical Analysis)</li>
+        <li>SQL & BigQuery (Hive, Teradata Studio)</li>
+        <li>PySpark & Big Data Querying</li>
+        <li>Bash Scripting & Automation</li>
+    
+        <!-- Data Visualization & Reporting -->
+        <li>Power BI, Tableau, Data Studio</li>
+        <li>Matplotlib/Seaborn (Advanced Visualization)</li>
+        <li>Excel & PowerPoint (Advanced Reporting & Communication)</li>
+        <li>R Shiny Dashboard Development</li>
+    
+        <!-- Machine Learning & Advanced Analytics -->
+        <li>Machine Learning (Regression, Clustering, Deep Learning, NLP, Computer Vision)</li>
+        <li>Predictive Modeling & Time Series Analysis</li>
+        <li>Experimental Design (A/B Testing, Multivariate Testing)</li>
+        <li>Advanced Statistics (Causal Inference, Hypothesis Testing, Survey Design)</li>
+    
+        <!-- Data Engineering & Cloud -->
+        <li>Cloud Services (AWS, GCP)</li>
+        <li>CI/CD Pipelines</li>
+        <li>Data Pipeline Architecture (Dataflow, Cloud Composer)</li>
+        <li>Big Data Engineering (Hadoop Ecosystem, Spark)</li>
+    
+        <!-- Domain-Specific Expertise -->
+        <li>Insurance Risk Modeling (Telematics/IoT)</li>
+        <li>Financial Services Compliance (IFRS 9, BASEL II)</li>
+        <li>Credit Risk & Fraud Detection Systems</li>
+        <li>Product Analytics & Recommendation Engines</li>
+        <li>Customer Segmentation & Lifetime Value Modeling</li>
+    
+        <!-- Business & Strategy -->
+        <li>ROI Optimization & Business Impact Analysis</li>
+        <li>Pricing Strategy & Profitability Modeling</li>
+        <li>Cross-functional Collaboration (Product/Engineering)</li>
+        <li>Data Governance & Regulatory Compliance</li>
+    
+        <!-- Soft Skills & Attributes -->
+        <li>Stakeholder Management & Executive Communication</li>
+        <li>Full Project Lifecycle Ownership</li>
+        <li>Mentorship & Knowledge Sharing</li>
+        <li>Agile Methodology & Rapid Prototyping</li>
+        <li>Technical Documentation & Reproducibility</li>
+    </ul>
+    </section>
+
+    <section>
+      <h2>Professional Experience</h2>
+      <div class="job">
+        <h3>Data Scientist II – FNB Commercial Lending</h3>
+        <p class="date">August 2024 – Present | Johannesburg, South Africa</p>
+        <ul>
+          <li><strong>Pricing Model Leadership:</strong> development of dynamic pricing models for commercial lending products to enhance revenue and maintain competitive positioning.</li>
+          <li><strong>Credit Risk Architecture:</strong> Architected and deployed a real-time credit risk assessment system to improve early warning signals and risk detection.</li>
+          <li><strong>Data Pipeline Automation:</strong> Spearheaded a cross-functional initiative to automate data pipelines, reducing manual processes and improving data freshness.</li>
+          <li><strong>Executive Engagement:</strong> Presented business insights to C-suite executives, influencing decisions on product offerings and risk appetite.</li>
+          <li><strong>Reporting Automation:</strong> Automated Power BI and Excel reports by scheduling SQL and SAS scripts to streamline data reporting processes.</li>
+          <li><strong>Regulatory Compliance:</strong> Ensured adherence to governance, statutory, and legislative policies by aligning with regulatory frameworks.</li>
+          <li><strong>Methodology Innovation:</strong> Designed and optimized analytical methodologies to improve operational efficiency and profitability.</li>
+          <li><strong>Insightful Reporting:</strong> Created reports and presentations for stakeholders using advanced data interpretation and visualization techniques.</li>
+          <li><strong>Monetization Analysis:</strong> Applied statistical modeling and data analysis to identify monetization opportunities and improve customer experiences.</li>
+          <li><strong>Algorithm Development:</strong> Developed and documented analytical algorithms to streamline processes and enhance efficiency.</li>
+          <li><strong>Model Validation:</strong> Validated and tested analytical outputs to ensure accuracy and relevance to business needs.</li>
+          <li><strong>Data Privacy Assurance:</strong> Implemented privacy and data protection measures to maintain compliance with governance standards.</li>
+          <li><strong>Model Production Oversight:</strong> Oversaw model production processes to ensure scalability and alignment with business requirements.</li>
+          <li><strong>Structured Finance:</strong> Structured and costed leveraged finance transactions, focusing on term loans and funding solutions.</li>
+          <li><strong>High-Value Deal Support:</strong> Contributed to a pricing model supporting major deals, shaping commercial decision-making.</li>
+          <li><strong>Impact Analysis:</strong> Conducted internal and external assessments to mitigate risks from market dynamics and strategic changes.</li>
+          <li><strong>Regulatory Standards Application:</strong> Applied IFRS 9 provisioning and Basel methodologies in model development and validation.</li>
+          <li><strong>Effective Interest Rate (EIR) Modelling:</strong> Contributed to the development of the EIR model and its initial implementation through data-driven proof of concept.</li>
+          <li><strong>Product Scalability:</strong> Developed and tested data-agnostic solutions for scalability and cross-functional integration.</li>
+          <li><strong>Pricing Report Delivery:</strong> Managed and delivered pricing request reports to support strategic pricing initiatives.</li>
+        </ul>
+      </div>
+
+     <div class="job">
+        <h3>Data Scientist I – WesBank </h3>
+        <p class="date"> February 2022 – August 2024 | Johannesburg, South Africa</p>
+        <ul>
+          <li><strong>Stakeholder Collaboration:</strong> Engaged with stakeholders to identify critical business challenges and uncover opportunities for data-driven solutions that delivered measurable value.</li>
+          <li><strong>Data Management:</strong> Collected, cleaned, and transformed large and complex datasets to extract actionable insights and support the development of predictive models.</li>
+          <li><strong>Model Development:</strong> Applied advanced statistical techniques and machine learning algorithms to build high-performing predictive models and generate strategic recommendations.</li>
+          <li><strong>Insight Communication:</strong> Presented findings through comprehensive reports, intuitive visualizations, and engaging presentations tailored to both technical and non-technical audiences.</li>
+          <li><strong>Cross-Functional Collaboration:</strong> Collaborated with data scientists, engineers, and business analysts to design and implement scalable data pipelines and workflows.</li>
+          <li><strong>Model Optimization:</strong> Continuously refined and enhanced models through rigorous evaluation and iterative improvements to maintain performance and business relevance.</li>
+          <li><strong>Innovation Advocacy:</strong> Stayed abreast of emerging trends in data science and machine learning and championed the adoption of innovative tools and methodologies.</li>
+          <li><strong>Analytical Reporting:</strong> Took ownership of reporting on analytical work, modelling initiatives, and implemented solutions, ensuring comprehensive documentation and transparent stakeholder communication.</li>
+          <li><strong>Credit Risk Modelling:</strong> Utilized expertise in credit risk assessment and scoring methodologies to support effective risk management practices.</li>
+          <li><strong>Process Enhancement:</strong> Identified and recommended improvements to business processes, analytical models, and systems to drive operational efficiency and value.</li>
+          <li><strong>Solution Delivery:</strong> Contributed to the development and delivery of high-impact solutions through rigorous analysis, business requirements gathering, and validation against stakeholder specifications.</li>
+          <li><strong>Governance Compliance:</strong> Ensured full compliance with governance standards and internal policies, from model development through to validation and regulatory sign-off, in line with the Model Risk Policy.</li>
+          <li><strong>Stakeholder Engagement:</strong> Actively engaged with model users, validation teams, monitoring teams, and regulators to ensure that their needs and priorities were reflected in delivered solutions.</li>
+          <li><strong>ML and AI Innovation:</strong> Evaluated, prioritized, and developed machine learning and generative AI-powered solutions to solve complex business problems.</li>
+          <li><strong>Team Synergy:</strong> Worked collaboratively with analysts, data engineers, and analytics engineers to implement end-to-end data science and machine learning solutions.</li>
+          <li><strong>Strategic Enablement:</strong> Supported functional teams by integrating data and analytics into strategic decision-making processes.</li>
+          <li><strong>Analytics Culture:</strong> Fostered strong partnerships and promoted data literacy across the organization, contributing to the company’s analytics maturity.</li>
+          <li><strong>Methodology Development:</strong> Developed methodologies to improve data analysis and enhance the accuracy of predictive modelling.</li>
+          <li><strong>Professional Development:</strong> Proactively enhanced personal capabilities through continuous learning, training, feedback, and by maintaining relevant certifications.</li>
+          <li><strong>Technical Presenter:</strong> Delivered technical presentations at FirstRand's Technical ANCO, showcasing advanced data science methodologies, model insights, and business-impacting analytics solutions.</li>
+          <li><strong>Data Governance Participation:</strong> Attended FML Data Executive Committee (Data Exco) meetings, gaining exposure to high-level strategic discussions on data governance, analytics priorities, and enterprise data initiatives.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>Education</h2>
+      <div class="job">
+        <h3>Qualification: Bachelor of Science</h3>
+        <p class="date">Discipline: Applied Mathematics and Computer Science | Institute: University of Zululand</p>
+        
+      </div>
+    </section>
+
+    <section>
+      <div class="job">
+      <h2>Certificates</h2>
+      <p class="date">Certificate: Data Architecture for Data Scientists | Institution: Udemy</p>
+      <p class="date">Certificate: Introduction to Cloud Computing | Institution: Udemy</p>
+      <p class="date">Certificate: Credit Risk Modelling in Python | Institution: Udemy</p>
+      <p class="date">Certificate: Data Science Qualification | Institution: EXPLORE AI</p>
+    </div>
+    </section>
+    
+
+    <footer>
+      <p>© 2025 Gift Nhlenyama | Last updated: June 2025</p>
+    </footer>
+  </div>
+</body>
+</html>

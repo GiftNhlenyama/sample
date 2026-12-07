@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance Integrated Wealth Map 2026 | Full Market Spectrum</title>
+	<link rel="icon" href="1.png" type="image/x-icon">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* Root variables for consistent colors, fonts, and theme across the page */
+        :root {
+            --brand-teal: #00484d; 
+            --grid-1: #d9e4e5; 
+            --grid-2: #b9cbcc; 
+            --grid-3: #739294;
+            --text-dark: #0f172a;
+            --font-header: 'Roboto', sans-serif;
+            --font-body: 'Arial Narrow', sans-serif;
+        }
+
+        /* Base styles for the body */
+        body { 
+            margin: 0; /* remove default margin */
+            font-family: var(--font-header); /* set default font */
+            background-color: #f1f5f9; /* light background */
+            display: flex; /* center the wrapper */
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh; /* full viewport height */
+            overflow: auto; /* Changed from hidden to auto to allow scrolling */
+            padding: 20px; /* Added padding for mobile */
+        }
+
+        /* Main container wrapper with grid layout */
+        .wrapper { 
+            display: grid;
+            grid-template-columns: 320px 1fr; /* sidebar + main content */
+            width: 96vw; 
+            max-width: 1550px;
+            height: 85vh; 
+            min-height: 600px; /* Minimum height */
+            background: var(--brand-teal); 
+            box-shadow: 0 50px 100px -20px rgba(0,0,0,0.5); /* deep shadow for depth */
+            border-radius: 14px; 
+            overflow: hidden; 
+        }
+
+        /* Sidebar styles */
+        .sidebar { 
+            padding: 50px; 
+            color: white; 
+            display: flex; 
+            flex-direction: column; 
+        }
+        .sidebar h1 { 
+            font-size: 28px; 
+            font-weight: 900; 
+            line-height: 1.1; 
+            margin-bottom: 25px; 
+            text-transform: uppercase; 
+        }
+        .sidebar p { 
+            font-family: var(--font-body); 
+            font-size: 15px; 
+            opacity: 0.85; 
+            line-height: 1.6; 
+            margin-bottom: auto; 
+        }
+        .back-nav { 
+            cursor: pointer; 
+            text-decoration: underline; 
+            font-size: 13px; 
+            font-weight: 800; 
+            padding: 20px 0; 
+            color: #fff; 
+            text-transform: uppercase;
+            margin-top: 20px;
+        }
+
+        /* Grid container with Strategic Depth Transition */
+        .grid-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Grid styles */
+        .grid { 
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: grid; 
+            background: #fff; 
+            gap: 1px; 
+            /* Strategic Depth Transition Effect */
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Main grid (3x3 layout) */
+        .main-grid { 
+            grid-template-columns: repeat(3, 1fr); 
+            grid-template-rows: repeat(3, 1fr); 
+        }
+        
+        /* Sub grid (3x2 layout) */
+        .sub-grid { 
+            grid-template-columns: repeat(3, 1fr); 
+            grid-template-rows: repeat(2, 1fr); 
+        }
+        
+        /* Strategic Depth Transition states */
+        .grid.entering {
+            opacity: 0;
+            transform: scale(0.96);
+            z-index: 1;
+        }
+        
+        .grid.active {
+            opacity: 1;
+            transform: scale(1);
+            z-index: 2;
+        }
+        
+        .grid.exiting {
+            opacity: 0;
+            transform: scale(1.04);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Individual tile styles */
+        .tile { 
+            padding: 30px; 
+            font-size: 16px; 
+            font-weight: 700; 
+            color: var(--text-dark); 
+            cursor: pointer; 
+            transition: all 0.3s ease; /* smooth hover effect */
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            background: #fff; 
+            min-height: 120px; /* Minimum height for tiles */
+        }
+        .tile:hover { 
+            transform: scale(1.02); /* slight zoom on hover */
+            z-index: 10; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1); 
+            background: white !important;
+        }
+        .tile.active-tile { 
+            border: 3px solid #ff9800; /* highlight selected tile */
+            background: #fff7ed !important; 
+            z-index: 15; 
+        }
+        .tile small { 
+            font-family: var(--font-body); 
+            font-size: 9px; 
+            text-transform: uppercase; 
+            letter-spacing: 2px; 
+            margin-bottom: 8px; 
+            color: var(--brand-teal); 
+            font-weight: 900; 
+        }
+
+        /* Tooltip styles */
+        #tooltip { 
+            position: fixed; 
+            background: white; 
+            border-left: 10px solid var(--brand-teal); 
+            padding: 25px; 
+            width: 440px; 
+            max-width: 90vw; /* Responsive */
+            box-shadow: 0 30px 100px rgba(0,0,0,0.4); 
+            z-index: 2000; 
+            display: none; 
+            border-radius: 8px; 
+            pointer-events: none; /* ignore mouse unless paused */
+            overflow: hidden;
+        }
+        #tooltip.paused { 
+            pointer-events: auto; /* allow interactions */
+            border-left-color: #ff9800; /* change color when paused */
+        }
+        #tooltip h4 { 
+            margin: 0 0 10px 0; 
+            font-size: 11px; 
+            color: var(--brand-teal); 
+            text-transform: uppercase; 
+            border-bottom: 1px solid #eee; 
+            padding-bottom: 5px; 
+        }
+        #tooltip .desc-text { 
+            font-family: 'Roboto', sans-serif; 
+            font-weight: 300; 
+            font-size: 13.5px; 
+            line-height: 1.6; 
+            color: #334155; 
+            margin-bottom: 20px; 
+            display: block;
+            max-height: 200px;
+        }
+		
+		#tooltip .desc-text { 
+			max-height: 300px; /* Increased from 200px */
+			overflow-y: auto; /* NEW: Allow scrolling for long descriptions */
+			padding-right: 5px; /* Space for scrollbar */
+}
+		/* Custom scrollbar for tooltip */
+		#tooltip .desc-text::-webkit-scrollbar {
+			width: 6px;
+		}
+		#tooltip .desc-text::-webkit-scrollbar-track {
+			background: #f1f5f9;
+			border-radius: 3px;
+		}
+		#tooltip .desc-text::-webkit-scrollbar-thumb {
+			background: #cbd5e1;
+			border-radius: 3px;
+		}
+		#tooltip .desc-text::-webkit-scrollbar-thumb:hover {
+			background: #94a3b8;
+		}
+        /* Grid of links inside tooltip */
+        .link-grid { 
+            display: grid; 
+            gap: 6px; 
+        }
+        .provider-link { 
+            display: flex; 
+            justify-content: space-between; 
+            padding: 10px 12px; 
+            font-size: 12px; 
+            background: #f8fafc; 
+            text-decoration: none; 
+            color: var(--text-dark); 
+            font-weight: 700; 
+            border-radius: 4px; 
+            border: 1px solid #e2e8f0; 
+        }
+        .provider-link:hover { 
+            background: var(--brand-teal); 
+            color: white; 
+        }
+
+        /* Close button inside tooltip */
+        .close-tip { 
+            position: absolute; 
+            top: 5px; 
+            right: 10px; 
+            font-size: 24px; 
+            cursor: pointer; 
+            color: #94a3b8; 
+            display: none; 
+        }
+        #tooltip.paused .close-tip { 
+            display: block; 
+        }
+
+        /* Utility classes */
+        .hidden { 
+            display: none !important; 
+        }
+
+        /* Background color classes for tiles */
+        .bg-1 { background-color: var(--grid-1); } 
+        .bg-2 { background-color: var(--grid-2); } 
+        .bg-3 { background-color: var(--grid-3); }
+
+        /* Responsive design */
+        @media (max-width: 1200px) {
+            .wrapper {
+                grid-template-columns: 280px 1fr;
+                height: auto;
+                min-height: 90vh;
+            }
+            
+            .sidebar {
+                padding: 30px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .wrapper {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto 1fr;
+                height: auto;
+                min-height: 100vh;
+            }
+            
+            .sidebar {
+                padding: 20px;
+            }
+            
+            .main-grid {
+                grid-template-columns: repeat(2, 1fr);
+                grid-template-rows: repeat(5, 1fr);
+            }
+            
+            .sub-grid {
+                grid-template-columns: repeat(2, 1fr);
+                grid-template-rows: repeat(3, 1fr);
+            }
+            
+            .tile {
+                padding: 20px;
+                min-height: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="sidebar">
+        <h1 id="headline">Strategic<br>Assets</h1>
+      <p><strong>Start your financial journey here.</strong> This platform breaks down complex financial decisions into 54 easy categories. Each includes the 5 best providers for 2026, saving you research time. Click to <b>select and explore</b> any option, click another to switch views seamlessly. The <span style="color: #ff9800; font-weight: bold;">smooth transitions</span> help you navigate without confusion.</p>
+        <div id="back-btn" class="back-nav hidden">← Return to Overview</div>
+    </div>
+    <div class="grid-container" id="grid-container"></div>
+</div>
+
+<div id="tooltip">
+    <div class="close-tip" onclick="unpauseTooltip()">×</div>
+    <div id="tooltip-content"></div>
+</div>
+
+<script>
+    const saData = {
+        'root': [
+            { id: 'banking', label: 'Banking & Debt', sub: 'Liquidity', bg: 'bg-1' },
+            { id: 'savings', label: 'Savings & TFSA', sub: 'Yield', bg: 'bg-2' },
+            { id: 'funeral', label: 'Funeral Plans', sub: 'Dignity', bg: 'bg-3' },
+            { id: 'health', label: 'Medical & Health', sub: 'Protection', bg: 'bg-1' },
+            { id: 'life', label: 'Life & Risk', sub: 'Security', bg: 'bg-2' },
+            { id: 'shortterm', label: 'Asset Insurance', sub: 'Shield', bg: 'bg-3' },
+            { id: 'retirement', label: 'Retirement (Two-Pot)', sub: 'Wealth', bg: 'bg-1' },
+            { id: 'wills', label: 'Wills & Estates', sub: 'Legacy', bg: 'bg-2' },
+            { id: 'investments', label: 'Active Growth', sub: 'Capital', bg: 'bg-3' }
+        ],
+        'health': [
+            { label: 'Full Medical Aid', desc: 'Full Medical Aid provides the most comprehensive form of private healthcare cover available. It typically includes in-hospital treatment, specialist consultations, chronic medication, prescribed minimum benefits (PMBs), and a wide range of day-to-day medical expenses such as GP visits, pathology, radiology, and preventative care. In 2026, most schemes are placing increased emphasis on preventative health through wellness programmes, incentivised screenings, and early detection benefits, which aim to reduce long-term health risks and costs. This option is best suited for families, individuals with chronic conditions, or anyone seeking financial certainty and broad access to private healthcare services.', sites: [{n:'Discovery Health', u:'https://www.discovery.co.za'}, {n:'Bonitas', u:'https://www.bonitas.co.za'}, {n:'Momentum Medical', u:'https://www.momentum.co.za'}, {n:'Bestmed', u:'https://www.bestmed.co.za'}, {n:'Fedhealth', u:'https://www.fedhealth.co.za'}] },
+            { label: 'Medical Gap Cover', desc: 'Medical Gap Cover is a supplementary insurance product designed to work alongside a medical aid. While medical schemes often reimburse healthcare providers at 100% of scheme tariff, many private specialists charge significantly higher rates. Gap cover protects members from these out-pocket shortfalls by covering the difference, often up to 500% of the medical scheme tariff. It is particularly valuable for high-cost procedures, specialist consultations, and hospital-related expenses, helping to prevent unexpected medical bills that can cause financial strain.', sites: [{n:'Zestlife', u:'https://www.zestlife.co.za'}, {n:'Stratum Benefits', u:'https://www.stratumbenefits.co.za'}, {n:'Turnberry', u:'https://www.turnberry.co.za'}, {n:'Total Risk', u:'https://totalrisksa.co.za'}, {n:'Sirago', u:'https://sirago.co.za'}] },
+            { label: 'Hospital Plans', desc: 'Hospital Plans offer cover specifically for in-hospital medical events such as surgeries, emergency admissions, and specialist treatment that occurs during hospitalisation. They generally do not cover day-to-day medical expenses like GP visits or routine medication, making them a more affordable option compared to comprehensive plans. These plans are well suited to younger, healthier individuals who primarily want protection against major medical emergencies while managing routine healthcare costs independently.', sites: [{n:'Discovery Core', u:'https://www.discovery.co.za'}, {n:'Medihelp', u:'https://www.medihelp.co.za'}, {n:'Genesis', u:'https://www.genesismedical.co.za'}, {n:'Medshield', u:'https://www.medshield.co.za'}, {n:'Bonitas Essential', u:'https://www.bonitas.co.za'}] },
+            { label: 'Primary Insurance', desc: 'Primary Healthcare Insurance provides entry-level medical cover focused on essential healthcare needs. It typically includes access to general practitioners, basic acute medication, selected pathology tests, and limited preventative services. Unlike traditional medical aids, these products are insurance-based and usually have network restrictions. Primary insurance is ideal for individuals seeking low-cost healthcare access, those without medical aid, or as a temporary solution for basic medical support while managing affordability.', sites: [{n:'Dis-Chem Health', u:'https://www.dischemhealth.co.za'}, {n:'TymeHealth', u:'https://www.tymehealth.co.za'}, {n:'Kaelo', u:'https://www.kaelo.co.za'}, {n:'Oneplan', u:'https://www.oneplan.co.za'}, {n:'Affinity Health', u:'https://www.affinityhealth.co.za'}] },
+            { label: 'Oncology Specialist', desc: 'Oncology Specialist benefits focus on advanced cancer care, including access to oncologists, chemotherapy, radiotherapy, and increasingly, high-cost biological and immunotherapy treatments. Cancer treatment can be long-term and financially intensive, and this cover is structured to support both early-stage intervention and complex treatment plans. Schemes offering strong oncology benefits often include multidisciplinary care, treatment protocols aligned with international standards, and extended funding for innovative therapies where clinically appropriate.', sites: [{n:'Discovery', u:'https://www.discovery.co.za'}, {n:'Momentum', u:'https://www.momentum.co.za'}, {n:'Bestmed', u:'https://www.bestmed.co.za'}, {n:'Fedhealth', u:'https://www.fedhealth.co.za'}, {n:'Bonitas', u:'https://www.bonitas.co.za'}] },
+            { label: 'Dental & Vision', desc: 'Dental and Vision benefits provide targeted cover for oral and eye healthcare, which are often limited under standard medical aid day-to-day benefits. These benefits may include dental check-ups, fillings, extractions, orthodontic contributions, eye tests, spectacles, and contact lenses. With a growing focus on holistic wellness in 2026, these benefits support preventative care, early detection of health issues, and improved quality of life, making them valuable as either part of a comprehensive plan or as supplementary coverage.', sites: [{n:'Discovery Health', u:'https://www.discovery.co.za'}, {n:'Bonitas', u:'https://www.bonitas.co.za'}, {n:'Medshield', u:'https://www.medshield.co.za'}, {n:'Momentum', u:'https://www.momentum.co.za'}, {n:'KeyHealth', u:'https://www.keyhealthmedical.co.za'}] }
+        ],
+        'retirement': [
+            { label: 'Unit Trust RA', desc: 'A Unit Trust Retirement Annuity is a long-term retirement investment that provides direct exposure to professionally managed investment funds across asset classes such as equities, bonds, property, and cash. Contributions are tax-deductible within SARS limits, making this one of the most tax-efficient retirement vehicles available. The value of the investment fluctuates with market performance, offering higher long-term growth potential but also short-term volatility. This option suits investors with a longer investment horizon who are comfortable with market movements in exchange for potentially superior retirement outcomes.', sites: [{n:'Allan Gray', u:'https://www.allangray.co.za'}, {n:'Ninety One', u:'https://www.ninetyone.com'}, {n:'Coronation', u:'https://www.coronation.com'}, {n:'PSG Wealth', u:'https://www.psg.co.za'}, {n:'Stanlib', u:'https://www.stanlib.com'}] },
+            { label: 'Low-Cost RA', desc: 'Low-Cost Retirement Annuities focus on index-tracking strategies that aim to replicate market performance rather than outperform it. By minimizing management and administration fees, more of the investor\'s contributions remain invested and compounding over time. These products are particularly effective for cost-conscious investors, early-career professionals, and those who believe fees are a major determinant of long-term investment returns. Over decades, reduced costs can materially increase retirement savings outcomes.', sites: [{n:'10X Investments', u:'https://www.10x.co.za'}, {n:'Sygnia', u:'https://www.sygnia.co.za'}, {n:'Satrix', u:'https://www.satrix.co.za'}, {n:'Old Mutual Invest', u:'https://www.oldmutual.co.za'}, {n:'Outvest', u:'https://www.outvest.co.za'}] },
+            { label: 'Living Annuity', desc: 'A Living Annuity is a post-retirement investment vehicle that allows retirees to draw a flexible income from their accumulated retirement savings while the remaining capital stays invested. Income drawdowns typically range between regulatory limits and can be adjusted annually. Investment risk and longevity risk rest with the retiree, meaning income sustainability depends on market performance and withdrawal discipline. Living annuities are best suited to retirees who desire flexibility, legacy planning, and are comfortable managing investment risk.', sites: [{n:'Glacier by Sanlam', u:'https://www.glacier.co.za'}, {n:'Ninety One', u:'https://www.ninetyone.com'}, {n:'Allan Gray', u:'https://www.allangray.co.za'}, {n:'PPS', u:'https://www.pps.co.za'}, {n:'Investec Wealth', u:'https://www.investec.com'}] },
+            { label: 'Guaranteed Annuity', desc: 'A Guaranteed Annuity provides a fixed, predictable income for life, regardless of market conditions or lifespan. The income is determined at retirement based on factors such as age, interest rates, and optional features like inflation protection or spouse benefits. Unlike living annuities, the insurer carries the investment and longevity risk. This option appeals to retirees seeking certainty, budgeting stability, and protection against outliving their savings.', sites: [{n:'Sanlam', u:'https://www.sanlam.co.za'}, {n:'Old Mutual', u:'https://www.oldmutual.co.za'}, {n:'Momentum', u:'https://www.momentum.co.za'}, {n:'Liberty', u:'https://www.liberty.co.za'}, {n:'Just SA', u:'https://justsa.co.za'}] },
+            { label: 'Preservation Fund', desc: 'Preservation Funds are designed to safeguard retirement savings when changing jobs, allowing individuals to transfer employer pension or provident fund benefits without triggering tax penalties. The investment continues to grow tax-efficiently until retirement, with limited access to early withdrawals. Preservation funds help prevent retirement fund leakage and are a critical tool for maintaining long-term financial security during career transitions.', sites: [{n:'Allan Gray', u:'https://www.allangray.co.za'}, {n:'10X Investments', u:'https://www.10x.co.za'}, {n:'Sygnia', u:'https://www.sygnia.co.za'}, {n:'Ninety One', u:'https://www.ninetyone.com'}, {n:'Sanlam', u:'https://www.sanlam.co.za'}] },
+            { label: 'Offshore RA', desc: 'An Offshore Retirement Annuity provides exposure to global markets while remaining compliant with South Africa\'s Regulation 28 requirements. By investing across international equities, bonds, and currencies, these products help diversify risk away from local economic and currency exposure. Offshore RAs are increasingly used as a hedge against rand depreciation and domestic market concentration, enhancing portfolio resilience over the long term.', sites: [{n:'Ninety One', u:'https://www.ninetyone.com'}, {n:'Old Mutual', u:'https://www.oldmutual.co.za'}, {n:'Stanlib', u:'https://www.stanlib.com'}, {n:'Allan Gray', u:'https://www.allangray.co.za'}, {n:'Sanlam', u:'https://www.sanlam.co.za'}] }
+        ],
+        'banking': [
+            { label: 'Digital Transactional', desc: 'Digital Transactional accounts are app-based banking solutions designed for everyday financial needs such as payments, transfers, and savings. They typically offer low or zero monthly fees, real-time transaction notifications, and simplified user experiences. These accounts are ideal for cost-sensitive consumers, tech-savvy users, and individuals seeking efficient, paperless banking without sacrificing functionality.', sites: [{n:'TymeBank', u:'https://www.tymebank.co.za'}, {n:'Bank Zero', u:'https://www.bankzero.co.za'}, {n:'Discovery Bank', u:'https://www.discovery.co.za'}, {n:'Capitec', u:'https://www.capitecbank.co.za'}, {n:'FNB', u:'https://www.fnb.co.za'}] },
+            { label: 'Private Banking', desc: 'Private Banking offers bespoke financial services tailored to high-net-worth individuals. Services often include dedicated relationship managers, integrated investment and credit solutions, estate planning support, and preferential lending rates. This model emphasizes convenience, strategic financial structuring, and long-term wealth management rather than transactional banking alone.', sites: [{n:'Investec', u:'https://www.investec.com'}, {n:'RMB', u:'https://www.rmb.co.za'}, {n:'Nedbank Private', u:'https://www.nedbank.co.za'}, {n:'Standard Private', u:'https://www.standardbank.co.za'}, {n:'Absa Private', u:'https://www.absa.co.za'}] },
+            { label: 'Home Loans', desc: 'Home Loan products provide financing for residential property purchases, construction, or refinancing. They typically include fixed or variable interest rate options, flexible repayment terms, and access to bond registration services. Choosing the right home loan structure can significantly affect long-term affordability, interest costs, and financial flexibility.', sites: [{n:'SA Home Loans', u:'https://www.sahomeloans.com'}, {n:'FNB Property', u:'https://www.fnb.co.za'}, {n:'Standard Bank', u:'https://www.standardbank.co.za'}, {n:'Nedbank Home', u:'https://www.nedbank.co.za'}, {n:'BetterBond', u:'https://www.betterbond.co.za'}] },
+            { label: 'Business Banking', desc: 'Business Banking solutions are tailored to the financial needs of SMEs and enterprises, offering transaction accounts, lending facilities, merchant services, payroll solutions, and cash-flow management tools. These services are essential for operational efficiency, scalability, and managing working capital in a competitive business environment.', sites: [{n:'Lulalend', u:'https://www.lula.co.za'}, {n:'FNB Business', u:'https://www.fnb.co.za'}, {n:'Merchant Capital', u:'https://www.merchantcapital.co.za'}, {n:'Standard Bank', u:'https://www.standardbank.co.za'}, {n:'Nedbank', u:'https://www.nedbank.co.za'}] },
+            { label: 'Global Currency', desc: 'Global Currency products allow individuals to hold, transact, and invest in multiple foreign currencies. These solutions are commonly used for international travel, offshore investing, and currency diversification. They help mitigate exchange rate risk and provide seamless access to global financial markets.', sites: [{n:'Shyft (Standard)', u:'https://getshyft.co.za'}, {n:'Discovery Forex', u:'https://www.discovery.co.za'}, {n:'FNB Global', u:'https://www.fnb.co.za'}, {n:'Absa Global', u:'https://www.absa.co.za'}, {n:'Nedbank', u:'https://www.nedbank.co.za'}] },
+            { label: 'Asset Finance', desc: 'Asset Finance enables individuals and businesses to acquire vehicles, machinery, and equipment through structured financing agreements. Instead of large upfront payments, assets are paid off over time, preserving cash flow while supporting productivity and growth. These products often include tailored repayment terms aligned with income generation.', sites: [{n:'MFC (Nedbank)', u:'https://www.mfc.co.za'}, {n:'WesBank', u:'https://www.wesbank.co.za'}, {n:'Absa VAF', u:'https://www.absa.co.za'}, {n:'Standard Bank', u:'https://www.standardbank.co.za'}, {n:'Toyota Financial', u:'https://www.toyota.co.za'}] }
+        ],
+        'investments': [
+            { label: 'ETF Portfolios', desc: 'Exchange Traded Fund (ETF) portfolios provide investors with broad market exposure through low-cost, rules-based investment vehicles that track specific indices, sectors, or asset classes. Rather than attempting to outperform the market through active stock selection, ETFs are designed to replicate the performance of an underlying benchmark, such as the JSE Top 40, S&P 500, or global equity and bond indices. This approach offers transparency, diversification, and cost efficiency, as ETFs typically carry lower management fees compared to actively managed funds. ETF portfolios are well suited to long-term investors seeking steady, market-aligned growth, passive income through dividends, and reduced concentration risk. They can be easily bought and sold on exchanges, making them accessible to both beginner and experienced investors.', sites: [{n:'Satrix', u:'https://www.satrix.co.za'}, {n:'EasyEquities', u:'https://www.easyequities.co.za'}, {n:'Sygnia', u:'https://www.sygnia.co.za'}, {n:'CoreShares', u:'https://www.coreshares.co.za'}, {n:'Stanlib', u:'https://www.stanlib.com'}] },
+            { label: 'Unit Trusts', desc: 'Unit trusts are professionally managed investment funds where investors pool their capital, which is then actively managed by experienced portfolio managers. These managers make strategic decisions on asset allocation, security selection, and risk management with the objective of outperforming a benchmark or achieving a specific investment goal, such as income generation or capital growth. Unit trusts span a wide range of mandates, including equity, balanced, income, and money market funds, and are often aligned to different risk profiles and time horizons. While they typically incur higher fees than passive investments, unit trusts appeal to investors who value professional oversight, market insight, and active risk management, particularly in volatile or complex market environments.', sites: [{n:'Allan Gray', u:'https://www.allangray.co.za'}, {n:'Coronation', u:'https://www.coronation.com'}, {n:'Ninety One', u:'https://www.ninetyone.com'}, {n:'PSG Wealth', u:'https://www.psg.co.za'}, {n:'Sanlam', u:'https://www.sanlam.co.za'}] },
+            { label: 'Direct Shares', desc: 'Direct share investing involves purchasing individual company shares listed on local or global stock exchanges, giving investors direct ownership in the businesses they choose. This approach allows for full control over portfolio construction, including sector exposure, dividend strategy, and growth orientation. Investors benefit directly from capital appreciation and dividend payments, but also assume higher risk, as performance is closely tied to company-specific outcomes. Direct shares require a solid understanding of financial statements, market dynamics, and economic conditions, making them more suitable for investors who are willing to conduct research and actively monitor their holdings. When executed effectively, direct share investing can offer superior long-term returns and tailored portfolio outcomes.', sites: [{n:'EasyEquities', u:'https://www.easyequities.co.za'}, {n:'PSG Asset', u:'https://www.psg.co.za'}, {n:'Standard Online', u:'https://www.securities.co.za'}, {n:'FNB Share', u:'https://www.fnb.co.za'}, {n:'Sasfin', u:'https://www.sasfin.com'}] },
+            { label: 'Offshore Direct', desc: 'Offshore direct investments enable investors to allocate capital to foreign-domiciled assets and markets outside their home country. This strategy provides geographical diversification, access to global growth opportunities, and potential protection against local economic or currency risks. Offshore investments may include international equities, funds, or structured products denominated in foreign currencies. While they introduce additional considerations such as exchange rate fluctuations, tax implications, and regulatory requirements, offshore investments are a key component of a globally diversified portfolio. They are particularly relevant for long-term investors seeking exposure to developed and emerging global markets, multinational corporations, and innovation-driven economies.', sites: [{n:'Ninety One Global', u:'https://www.ninetyone.com'}, {n:'Allan Gray Orbis', u:'https://www.allangray.co.za'}, {n:'Standard Isle', u:'https://www.standardbank.com'}, {n:'FNB Global', u:'https://www.fnb.co.za'}, {n:'Investec Global', u:'https://www.investec.com'}] },
+            { label: 'Renewable Solar', desc: 'Renewable solar investments focus on funding clean energy infrastructure, particularly solar power generation projects for residential, commercial, and industrial use. These investments often combine financial returns with measurable environmental impact, contributing to reduced carbon emissions and energy sustainability. Depending on the structure, investors may earn returns through power purchase agreements, leasing models, or revenue-sharing arrangements. Renewable energy investments can provide stable, inflation-linked cash flows while aligning capital with environmental, social, and governance (ESG) objectives. In regions facing energy constraints, such as power shortages or rising electricity costs, solar investments also play a strategic role in energy resilience and long-term cost efficiency.', sites: [{n:'Fedgroup', u:'https://www.fedgroup.co.za'}, {n:'Sun Exchange', u:'https://thesunexchange.com'}, {n:'Hohm Energy', u:'https://www.hohmenergy.co.za'}, {n:'Standard LookSee', u:'https://www.looksee.co.za'}, {n:'Nedbank Solar', u:'https://www.nedbank.co.za'}] },
+            { label: 'REITs (Property)', desc: 'Real Estate Investment Trusts (REITs) allow investors to gain exposure to income-generating property assets without directly owning or managing physical real estate. REITs typically invest in diversified property portfolios that may include office buildings, retail centres, industrial warehouses, logistics hubs, and residential developments. By law, REITs distribute a significant portion of their earnings to shareholders, making them attractive for income-focused investors. They also offer liquidity, as shares are traded on stock exchanges, and provide a hedge against inflation through rental escalations. REITs are suitable for investors seeking regular income, portfolio diversification, and exposure to the property market with lower capital requirements than direct property ownership.', sites: [{n:'Growthpoint', u:'https://www.growthpoint.co.za'}, {n:'Redefine', u:'https://www.redefine.co.za'}, {n:'Equites', u:'https://www.equites.co.za'}, {n:'Resilient', u:'https://www.resilient.co.za'}, {n:'Hyprop', u:'https://www.hyprop.co.za'}] }
+        ],
+        'savings': [
+            { label: 'TFSA (Tax-Free)', desc: 'A Tax-Free Savings Account (TFSA) is a government-supported savings and investment vehicle designed to promote long-term wealth accumulation. Individuals may contribute up to R36,000 per year, subject to a lifetime contribution cap of R500,000, across all TFSA providers combined. All returns earned within the account-including interest, dividends, and capital gains-are entirely tax-free, making the TFSA one of the most efficient long-term savings structures available. While withdrawals are permitted at any time, withdrawn amounts do not reset contribution limits, requiring disciplined planning to maximise long-term benefits. TFSAs are commonly used for retirement supplementation, education funding, or long-term financial security.', sites: [{n:'EasyEquities', u:'https://www.easyequities.co.za'}, {n:'Satrix', u:'https://www.satrix.co.za'}, {n:'Sygnia', u:'https://www.sygnia.co.za'}, {n:'Old Mutual', u:'https://www.oldmutual.co.za'}, {n:'10X', u:'https://www.10x.co.za'}] },
+            { label: 'Notice Deposits', desc: 'Notice deposit accounts provide enhanced interest rates in exchange for restricted access to funds, requiring advance notice—typically 32 or 60 days—before withdrawals can be made. There is no legislated annual contribution limit for notice deposits, allowing investors to add funds as needed, subject only to the bank\'s product terms. This flexibility, combined with improved yields relative to instant-access savings, makes notice deposits suitable for short- to medium-term savings where immediate liquidity is not essential. They are often used for emergency reserves with a buffer period or for temporarily holding excess cash while earning higher interest.', sites: [{n:'African Bank', u:'https://www.africanbank.co.za'}, {n:'Nedbank', u:'https://www.nedbank.co.za'}, {n:'FNB', u:'https://www.fnb.co.za'}, {n:'Standard Bank', u:'https://www.standardbank.co.za'}, {n:'Capitec', u:'https://www.capitecbank.co.za'}] },
+            { label: 'Fixed Deposits', desc: 'Fixed deposits allow investors to commit capital for a predetermined term at a guaranteed interest rate, providing certainty of returns and capital stability. There is no regulatory annual maximum on contributions, and investors may open multiple fixed deposits throughout the year. Because funds are locked in for the agreed term, fixed deposits typically offer higher rates than flexible savings accounts. They are best suited to conservative investors or those saving for known future expenses, where the timing and capital requirement are clearly defined.' , sites:  [{n:'TymeBank', u:'https://www.tymebank.co.za'}, {n:'African Bank', u:'https://www.africanbank.co.za'}, {n:'Absa', u:'https://www.absa.co.za'}, {n:'Nedbank', u:'https://www.nedbank.co.za'}, {n:'FNB', u:'https://www.fnb.co.za'}] },
+            { label: 'Money Market', desc: 'Money market funds invest in high-quality, short-term debt instruments such as treasury bills, bank deposits, and corporate paper, aiming to preserve capital while delivering competitive, low-risk returns. There is no annual contribution limit imposed by regulation, allowing investors to move significant amounts of capital in and out as required. While not capital-guaranteed, money market funds are considered low risk due to the quality and short duration of underlying assets. They are commonly used for emergency savings, cash management, or as a temporary holding vehicle before transitioning funds into longer-term investments.', sites: [{n:'Allan Gray', u:'https://www.allangray.co.za'}, {n:'Ninety One', u:'https://www.ninetyone.com'}, {n:'Coronation', u:'https://www.coronation.com'}, {n:'Stanlib', u:'https://www.stanlib.com'}, {n:'PSG', u:'https://www.psg.co.za'}] },
+            { label: 'Stockvel Savings', desc: 'Stockvel savings platforms digitise traditional group-based saving models, enabling participants to contribute regularly to a shared savings pool under agreed-upon rules. There is no formal annual contribution limit, with contribution amounts determined by the stockvel\'s constitution or the hosting financial institution\'s platform guidelines. Digital stockvels improve transparency, governance, and security while retaining the collective discipline and accountability that make group saving effective. They are widely used for education, housing, social events, and small business funding within communities', sites: [{n:'FNB Stockvel', u:'https://www.fnb.co.za'}, {n:'Standard Bank', u:'https://www.standardbank.co.za'}, {n:'Nedbank', u:'https://www.nedbank.co.za'}, {n:'Absa', u:'https://www.absa.co.za'}, {n:'TymeBank', u:'https://www.tymebank.co.za'}] },
+            { label: 'Youth Savings', desc: 'Youth savings accounts are designed for minors and young individuals to encourage disciplined saving and early financial education. There is no statutory annual contribution limit, allowing parents or guardians to contribute flexibly based on household financial capacity. These accounts often include parental controls, educational features, and spending restrictions, helping young savers develop responsible financial habits. Youth savings accounts are commonly used to fund education, future living expenses, or to build a long-term financial foundation from an early age.', sites: [{n:'Capitec Youth', u:'https://www.capitecbank.co.za'}, {n:'FNB FNBy', u:'https://www.fnb.co.za'}, {n:'Standard Bank', u:'https://www.standardbank.co.za'}, {n:'Discovery Bank', u:'https://www.discovery.co.za'}, {n:'Old Mutual', u:'https://www.oldmutual.co.za'}] }
+        ],
+        'shortterm': [
+            { label: 'Car & Home', desc: 'Car and home insurance provides comprehensive short-term cover for personal assets such as motor vehicles, residential buildings, and household contents. Policies typically protect against risks including accidents, theft, fire, natural disasters, and third-party liability. Cover can be structured on a comprehensive, third-party, or limited basis, with premiums determined by asset value, risk profile, location, and claims history. This form of insurance is essential for protecting high-value personal assets and ensuring financial continuity in the event of unexpected loss or damage. Policies are usually renewable on an annual basis, with premiums paid monthly or annually.', sites: [{n:'Santam', u:'https://www.santam.co.za'}, {n:'OUTsurance', u:'https://www.outsurance.co.za'}, {n:'Hollard', u:'https://www.hollard.co.za'}, {n:'Discovery Insure', u:'https://www.discovery.co.za'}, {n:'Old Mutual', u:'https://www.oldmutual.co.za'}] },
+            { label: 'App-Only Insure', desc: 'App-only insurance platforms leverage digital-first models to deliver instant, paperless insurance cover through mobile applications. These insurers simplify underwriting by using smart questionnaires, automated risk assessment, and real-time policy issuance, allowing customers to activate or adjust cover within minutes. Claims are typically submitted and managed digitally, reducing administrative friction and turnaround times. App-based insurance appeals to tech-savvy consumers seeking flexibility, transparency, and on-demand cover, often with the ability to pause, increase, or customise policies without traditional broker involvement.', sites: [{n:'Naked', u:'https://www.naked.insure'}, {n:'Pineapple', u:'https://www.pineapple.co.za'}, {n:'King Price', u:'https://www.kingprice.co.za'}, {n:'Discovery', u:'https://www.discovery.co.za'}, {n:'Dialdirect', u:'https://www.dialdirect.co.za'}] },
+            { label: 'Solar/PV Insure', desc: 'Solar and photovoltaic (PV) insurance provides specialised cover for renewable energy installations, including solar panels, inverters, batteries, and associated infrastructure. With the increased adoption of residential and commercial solar solutions, these policies address risks such as power surges, fire, theft, weather damage, and equipment failure. Cover may be structured as an extension of home or business insurance or as a standalone policy, depending on system size and value. Solar insurance is increasingly important for protecting high-cost energy assets and ensuring continuity of power generation in environments with grid instability.', sites: [{n:'Santam Solar', u:'https://www.santam.co.za'}, {n:'Hollard', u:'https://www.hollard.co.za'}, {n:'King Price', u:'https://www.kingprice.co.za'}, {n:'Discovery', u:'https://www.discovery.co.za'}, {n:'Standard Bank', u:'https://www.standardbank.co.za'}] },
+            { label: 'Small Business', desc: 'Small business insurance offers tailored protection for commercial operations, covering risks such as property damage, theft, business interruption, public and professional liability, and employee-related claims. Policies are designed to address the specific needs of SMEs across various industries, from retail and hospitality to professional services and light manufacturing. By transferring operational and legal risks to an insurer, business owners can safeguard cash flow, protect assets, and maintain business continuity following unforeseen events. Coverage structures are typically modular, allowing businesses to scale protection as operations grow.', sites: [{n:'Santam', u:'https://www.santam.co.za'}, {n:'Hollard', u:'https://www.hollard.co.za'}, {n:'Old Mutual', u:'https://www.oldmutual.co.za'}, {n:'Bryte', u:'https://www.brytesa.com'}, {n:'Absa', u:'https://www.absa.co.za'}] },
+            { label: 'Travel Insurance', desc: 'Travel insurance provides short-term cover for individuals travelling locally or internationally, protecting against risks such as medical emergencies, trip cancellations, lost or delayed luggage, and travel delays. Medical cover is particularly critical for international travel, where healthcare costs can be substantial. Policies may be purchased per trip or on an annual multi-trip basis, depending on travel frequency. Travel insurance offers peace of mind by mitigating financial exposure associated with unexpected disruptions while travelling abroad or within the region.', sites: [{n:'TIC (Santam)', u:'https://www.tic.co.za'}, {n:'Bryte Travel', u:'https://www.brytesa.com'}, {n:'Discovery Travel', u:'https://www.discovery.co.za'}, {n:'Allianz', u:'https://www.allianz.co.za'}, {n:'Old Mutual', u:'https://www.oldmutual.co.za'}] },
+            { label: 'Sasria (Riot)', desc: 'Sasria insurance provides specialised cover for losses arising from political unrest, civil commotion, strikes, riots, and related social disturbances—risks that are typically excluded from standard short-term insurance policies. Backed by a state-owned insurer, Sasria cover is offered as an add-on through participating insurers and applies to assets such as vehicles, buildings, and business property. This form of insurance is particularly relevant in environments with elevated social or political risk, ensuring policyholders are protected against extraordinary events that fall outside conventional insurance coverage..', sites: [{n:'Sasria Soc', u:'https://www.sasria.co.za'}, {n:'Santam (Agent)', u:'https://www.santam.co.za'}, {n:'Hollard (Agent)', u:'https://www.hollard.co.za'}, {n:'OUTsurance', u:'https://www.outsurance.co.za'}, {n:'Old Mutual', u:'https://www.oldmutual.co.za'}] }
+        ],
+        'life': [
+            { label: 'Term Life', desc: 'Term life insurance provides death cover for a fixed, predefined period, such as 10, 20, or 30 years. If the insured individual passes away during the policy term, a lump-sum payout is made to nominated beneficiaries. This payout can be used to settle debt, replace lost income, cover funeral expenses, or provide financial security for dependants. Term life policies are typically more affordable than whole-of-life options because they do not accumulate cash value and only pay out if death occurs within the policy term. Cover amounts are selected based on financial obligations and risk exposure, making term life an effective and cost-efficient foundation for personal financial protection.', sites: [{n:'Discovery', u:'https://www.discovery.co.za'}, {n:'Sanlam', u:'https://www.sanlam.co.za'}, {n:'Old Mutual', u:'https://www.oldmutual.co.za'}, {n:'Momentum', u:'https://www.momentum.co.za'}, {n:'Liberty', u:'https://www.liberty.co.za'}] },
+            { label: 'Professional PPS', desc: 'Professional PPS cover is a specialised form of life and risk insurance designed for qualified professionals such as doctors, engineers, accountants, and other degree-holding individuals. These policies are structured to recognise the earning potential and career progression of professionals, often offering benefits such as profit-sharing, tailored disability definitions, and occupation-specific income protection. In addition to life cover, PPS products commonly include disability and income protection benefits that are aligned to professional practice risk. This category is particularly suited to individuals whose income is closely tied to their ability to work in a specialised field.', sites: [{n:'PPS', u:'https://www.pps.co.za'}, {n:'Sanlam Professional', u:'https://www.sanlam.co.za'}, {n:'Old Mutual', u:'https://www.oldmutual.co.za'}, {n:'Discovery', u:'https://www.discovery.co.za'}, {n:'Liberty', u:'https://www.liberty.co.za'}] },
+            { label: 'Income Protect', desc: 'Income protection insurance provides regular monthly payments if the insured becomes unable to work due to illness or injury. Policies typically cover up to 75% of the insured\'s gross or net income, subject to underwriting and policy limits. Benefits may be paid after a waiting period and can continue for a defined period or until retirement age, depending on the policy structure. Income protection plays a critical role in safeguarding financial stability by ensuring ongoing cash flow for essential expenses when employment income is interrupted. It is especially important for individuals without substantial emergency savings or employer-provided disability benefits.', sites: [{n:'FNB Life', u:'https://www.fnb.co.za'}, {n:'Discovery', u:'https://www.discovery.co.za'}, {n:'Sanlam', u:'https://www.sanlam.co.za'}, {n:'Hollard', u:'https://www.hollard.co.za'}, {n:'Liberty', u:'https://www.liberty.co.za'}] },
+            { label: 'Critical Illness', desc: 'Critical illness insurance, also known as dread disease cover, pays out a lump sum upon the diagnosis of specified serious medical conditions such as cancer, heart attack, or stroke. The payout is not linked to medical expenses and can be used at the policyholder\'s discretion, including covering treatment gaps, lifestyle adjustments, debt repayment, or income supplementation. Cover levels are selected based on anticipated financial impact rather than medical costs alone. This type of insurance provides financial flexibility during recovery and helps reduce the long-term financial consequences of severe health events.', sites: [{n:'Discovery Health', u:'https://www.discovery.co.za'}, {n:'Momentum', u:'https://www.momentum.co.za'}, {n:'Sanlam', u:'https://www.sanlam.co.za'}, {n:'Old Mutual', u:'https://www.oldmutual.co.za'}, {n:'1Life', u:'https://www.1life.co.za'}] },
+            { label: 'Education Life', desc: 'Education life insurance is designed to ensure continuity of a child\'s education in the event of a parent or guardian\'s death. Upon the insured\'s passing, the policy pays out either a lump sum or structured payments to cover school or tertiary education fees for nominated beneficiaries. Some policies also include premium waivers or inflation-linked benefit increases to maintain purchasing power over time. Education life cover provides peace of mind by protecting long-term educational plans against unforeseen loss of income.', sites: [{n:'Liberty', u:'https://www.liberty.co.za'}, {n:'Discovery', u:'https://www.discovery.co.za'}, {n:'Sanlam', u:'https://www.sanlam.co.za'}, {n:'Momentum', u:'https://www.momentum.co.za'}, {n:'Old Mutual', u:'https://www.oldmutual.co.za'}] },
+            { label: 'Direct Life', desc: 'Direct life insurance offers life cover through online or call-centre channels without the involvement of a traditional broker or financial adviser. These policies are designed for simplicity and speed, often featuring streamlined underwriting and immediate cover activation. While cover options may be more standardised, direct life insurance appeals to individuals seeking convenience, transparent pricing, and faster policy setup. This category is suitable for straightforward protection needs, particularly for first-time policyholders or those with uncomplicated financial structures.', sites: [{n:'1Life', u:'https://www.1life.co.za'}, {n:'Frank.net', u:'https://www.frank.net'}, {n:'Sanlam Indigo', u:'https://www.sanlam.co.za'}, {n:'Old Mutual Direct', u:'https://www.oldmutual.co.za'}, {n:'Clientele', u:'https://www.clientele.co.za'}] }
+        ],
+        'wills': [
+            { label: 'Will Drafting', desc: 'Will drafting involves creating a legally recognised last will and testament, specifying how an individual\'s assets and liabilities are to be managed and distributed upon death. A properly drafted will ensures that dependants and beneficiaries are protected, reduces the risk of disputes, and can streamline the estate administration process. It can also include guardianship arrangements for minors and instructions for special assets such as trusts or business holdings. Engaging a professional ensures compliance with South African succession laws and that the will reflects the individual\'s specific intentions.', sites: [{n:'Capital Legacy', u:'https://www.capitallegacy.co.za'}, {n:'Sanlam Trust', u:'https://www.sanlam.co.za'}, {n:'FNB Wills', u:'https://www.fnb.co.za'}, {n:'Standard Trust', u:'https://www.standardbank.co.za'}, {n:'Old Mutual Trust', u:'https://www.oldmutual.co.za'}] },
+            { label: 'Living Trusts', desc: 'Living trusts are legal arrangements that allow an individual to transfer assets into a trust while they are still alive, often for the purposes of asset protection, estate planning, or tax efficiency. Assets held in a trust are managed by appointed trustees for the benefit of named beneficiaries. Living trusts can help minimise estate duty, protect wealth from creditors, and provide a structured plan for the transfer of wealth across generations. They are particularly useful for individuals with complex estates or high-value assets.', sites: [{n:'Investec Trust', u:'https://www.investec.com'}, {n:'Sanlam Trust', u:'https://www.sanlam.co.za'}, {n:'PSG Trust', u:'https://www.psg.co.za'}, {n:'Capital Legacy', u:'https://www.capitallegacy.co.za'}, {n:'Standard Trust', u:'https://www.standardbank.co.za'}] },
+            { label: 'Executor Service', desc: 'Executor services handle the legal and administrative process of winding up an estate after someone passes away. This includes valuing assets, settling debts, distributing inheritances, and ensuring compliance with estate duty and tax obligations. Professional executor services can reduce administrative burden, avoid disputes among heirs, and provide clarity in complex estates. Fees are usually based on the value of the estate or a pre-agreed rate.', sites: [{n:'Capital Legacy', u:'https://www.capitallegacy.co.za'}, {n:'Discovery Wills', u:'https://www.discovery.co.za'}, {n:'Sanlam Trust', u:'https://www.sanlam.co.za'}, {n:'Absa Trust', u:'https://www.absa.co.za'}, {n:'Nedgroup Trust', u:'https://www.nedbank.co.za'}] },
+            { label: 'Estate Tax Plan', desc: 'Estate tax planning focuses on reducing exposure to estate duty, capital gains tax, and other taxation that may arise when transferring wealth to heirs. Strategies may include trusts, donations during the lifetime, and other legal structures to optimise the estate\'s value. Effective estate planning ensures maximum wealth is preserved for beneficiaries while remaining fully compliant with South African tax laws. Long-term planning can help mitigate unnecessary taxes and preserve generational wealth.', sites: [{n:'PSG Wealth', u:'https://www.psg.co.za'}, {n:'Sanlam', u:'https://www.sanlam.co.za'}, {n:'Allan Gray', u:'https://www.allangray.co.za'}, {n:'Investec', u:'https://www.investec.com'}, {n:'Standard Bank', u:'https://www.standardbank.co.za'}] },
+            { label: 'InheritanceRA', desc: 'Inheritance retirement annuities allow for the structured transfer of retirement funds and pension benefits to nominated beneficiaries upon the owner\'s death. This ensures that retirement savings continue to grow tax-efficiently and can be accessed in a controlled manner by heirs. Inheritance RAs are particularly relevant for individuals seeking to maintain financial security for dependants while meeting regulatory requirements for retirement fund transfers.', sites: [{n:'Allan Gray', u:'https://www.allangray.co.za'}, {n:'Coronation', u:'https://www.coronation.com'}, {n:'Ninety One', u:'https://www.ninetyone.com'}, {n:'PSG', u:'https://www.psg.co.za'}, {n:'Sanlam', u:'https://www.sanlam.co.za'}] },
+            { label: 'International Will', desc: 'International wills provide legal recognition and protection for assets held in foreign jurisdictions. These wills ensure that overseas properties, bank accounts, and investments are distributed according to the testator\'s wishes, while helping to avoid legal conflicts between jurisdictions. International wills are critical for individuals with cross-border holdings or multiple residences to ensure seamless estate administration globally.', sites: [{n:'Sable International', u:'https://www.sableinternational.com'}, {n:'Standard Trust', u:'https://www.standardbank.co.za'}, {n:'Investec', u:'https://www.investec.com'}, {n:'Nedbank Private', u:'https://www.nedbank.co.za'}, {n:'Sanlam', u:'https://www.sanlam.co.za'}] }
+        ],
+        'funeral': [
+            { label: 'Cashback Funeral', desc: 'Cashback funeral plans return premiums to the policyholder if no claims are made over the policy term. These plans combine traditional funeral cover with a savings-like benefit, incentivising long-term policy maintenance and providing financial value even if a claim is not made. This is ideal for individuals seeking low-cost protection while retaining a potential financial return.', sites: [{n:'AVBOB', u:'https://www.avbob.co.za'}, {n:'Old Mutual', u:'https://www.oldmutual.co.za'}, {n:'Sanlam', u:'https://www.sanlam.co.za'}, {n:'Hollard', u:'https://www.hollard.co.za'}, {n:'Liberty', u:'https://www.liberty.co.za'}] },
+            { label: 'Extended Family', desc: 'Extended family plans provide coverage for multiple family members under a single policy, often up to 21 people. These plans offer financial protection for funerals, covering costs associated with death in the immediate or extended family. They are particularly useful for larger households, multigenerational families, or informal family support networks where shared financial responsibility is common.', sites: [{n:'Capitec Funeral', u:'https://www.capitecbank.co.za'}, {n:'Assupol', u:'https://www.assupol.co.za'}, {n:'Metropolitan', u:'https://www.metropolitan.co.za'}, {n:'Doves', u:'https://www.doves.co.za'}, {n:'Sanlam', u:'https://www.sanlam.co.za'}] },
+            { label: 'Pensioner Plan', desc: 'Pensioner-specific funeral plans are tailored for individuals aged 65 and above, providing coverage for age-related risks and offering simplified underwriting. These plans typically provide immediate cover without long waiting periods, helping older policyholders secure dignified funeral arrangements for themselves and dependants at an affordable premium.', sites: [{n:'AVBOB', u:'https://www.avbob.co.za'}, {n:'Metropolitan', u:'https://www.metropolitan.co.za'}, {n:'Old Mutual', u:'https://www.oldmutual.co.za'}, {n:'Sanlam', u:'https://www.sanlam.co.za'}, {n:'Doves', u:'https://www.doves.co.za'}] },
+            { label: 'Mobile / App-Integrated Funeral Cover', desc: 'Mobile-integrated funeral plans, such as VodaSure Pay, offer affordable funeral cover that can be managed via mobile applications. Premiums are low, and policies can be activated instantly without paperwork. These plans appeal to users who prefer digital-first solutions for quick, convenient access to essential coverage, especially in areas with limited physical banking infrastructure.', sites: [{n:'VodaSure', u:'https://www.vodacom.co.za'}, {n:'MTN MoMo', u:'https://www.mtn.co.za'}, {n:'Shoprite Money', u:'https://www.shoprite.co.za'}, {n:'Discovery Flexi', u:'https://www.discovery.co.za'}, {n:'TymeBank', u:'https://www.tymebank.co.za'}] },
+            { label: 'Repatriation', desc: 'Repatriation cover ensures that the costs of transporting a deceased individual across provincial or international borders are covered. This includes the logistics of safely returning the body to the family\'s preferred location, and is crucial for families with members living away from home or with cross-border ties. Repatriation insurance reduces financial and administrative burdens during a highly emotional period.', sites: [{n:'AVBOB', u:'https://www.avbob.co.za'}, {n:'Doves', u:'https://www.doves.co.za'}, {n:'Icebolethu', u:'https://icebolethu.co.za'}, {n:'Metropolitan', u:'https://www.metropolitan.co.za'}, {n:'Assupol', u:'https://www.assupol.co.za'}] },
+            { label: 'Society/Group', desc: 'Society or group funeral plans provide bulk coverage for burial societies, cooperatives, or community organisations. These plans allow multiple members to be insured collectively under one policy, lowering premiums per individual while ensuring comprehensive coverage. They support community cohesion, shared financial responsibility, and efficient claim management for society members.', sites: [{n:'Sanlam Group', u:'https://www.sanlam.co.za'}, {n:'Old Mutual Group', u:'https://www.oldmutual.co.za'}, {n:'Assupol', u:'https://www.assupol.co.za'}, {n:'Metropolitan', u:'https://www.metropolitan.co.za'}, {n:'AVBOB', u:'https://www.avbob.co.za'}] }
+        ]
+    };
+
+    const gridContainer = document.getElementById('grid-container');
+    const headline = document.getElementById('headline');
+    const backBtn = document.getElementById('back-btn');
+    const tooltip = document.getElementById('tooltip');
+    const tooltipContent = document.getElementById('tooltip-content');
+    let isPaused = false;
+    
+    let currentGrid = null;
+    let exitingGrids = []; // Track grids being removed
+    
+    function cleanupExitingGrids() {
+        exitingGrids.forEach(grid => {
+            if (grid.parentNode) {
+                grid.remove();
+            }
+        });
+        exitingGrids = [];
+    }
+    
+    function render(viewId) {
+        const items = saData[viewId] || saData.root;
+        const isRootView = viewId === 'root';
+        
+        // Clean up any old exiting grids first
+        cleanupExitingGrids();
+        
+        // Create new grid
+        const grid = document.createElement('div');
+        grid.className = `grid ${isRootView ? 'main-grid' : 'sub-grid'} entering`;
+        
+        // Render tiles
+        items.forEach(item => {
+            const tile = document.createElement('div');
+            tile.className = `tile ${item.bg || 'bg-2'}`;
+            tile.innerHTML = `<small>${item.sub || 'Wealth Asset'}</small>${item.label}`;
+            
+            tile.onclick = (e) => {
+                if (saData[item.id]) {
+                    // Navigate to sub-view with Strategic Depth Transition
+                    render(item.id);
+                } else if (item.desc) {
+                    e.stopPropagation();
+                    if (isPaused) unpauseTooltip();
+                    document.querySelectorAll('.tile').forEach(t => t.classList.remove('active-tile'));
+                    tile.classList.add('active-tile');
+                    showTooltip(item, e);
+                    pauseTooltip();
+                }
+            };
+            
+            tile.onmouseenter = (e) => { 
+                if (item.desc && !isPaused) showTooltip(item, e); 
+            };
+            tile.onmousemove = (e) => { 
+                if (!isPaused) positionTooltip(e); 
+            };
+            tile.onmouseleave = (e) => { 
+                if (!isPaused) tooltip.style.display = 'none'; 
+            };
+            
+            grid.appendChild(tile);
+        });
+        
+        // Add to container
+        gridContainer.appendChild(grid);
+        
+        // Start Strategic Depth Transition
+        if (currentGrid) {
+            currentGrid.classList.remove('active');
+            currentGrid.classList.add('exiting');
+            exitingGrids.push(currentGrid);
+            
+            // Remove exiting grid after transition
+            setTimeout(() => {
+                cleanupExitingGrids();
+            }, 500);
+        }
+        
+        // Activate new grid
+        setTimeout(() => {
+            grid.classList.remove('entering');
+            grid.classList.add('active');
+            currentGrid = grid;
+        }, 50);
+        
+        // Update UI
+        if (isRootView) {
+            headline.innerText = "Capital Management";
+            backBtn.classList.add('hidden');
+        } else {
+            const mainItem = saData.root.find(item => item.id === viewId);
+            headline.innerText = mainItem ? mainItem.label : "Strategic Assets";
+            backBtn.classList.remove('hidden');
+        }
+        
+        unpauseTooltip();
+    }
+    
+    function showTooltip(item, e) {
+        tooltip.style.display = 'block';
+        tooltipContent.innerHTML = `
+            <h4>2026 Strategic Intelligence</h4>
+            <span class="desc-text">${item.desc}</span>
+            <h4>Top 5 Verified Providers</h4>
+            <div class="link-grid">${item.sites.map(s => `<a href="${s.u}" target="_blank" class="provider-link">${s.n} <span>↗</span></a>`).join('')}</div>
+        `;
+        positionTooltip(e);
+    }
+
+    function positionTooltip(e) {
+        const tooltipWidth = tooltip.offsetWidth;
+        const tooltipHeight = tooltip.offsetHeight;
+        const margin = 20;
+        
+        let x = e.clientX + margin;
+        let y = e.clientY + margin;
+        
+        // Check if tooltip would overflow on the right
+        if (x + tooltipWidth > window.innerWidth) {
+            x = e.clientX - tooltipWidth - margin;
+        }
+        
+        // Check if tooltip would overflow at the bottom
+        if (y + tooltipHeight > window.innerHeight) {
+            y = e.clientY - tooltipHeight - margin;
+        }
+        
+        // Ensure tooltip doesn't go off the top of the screen
+        if (y < margin) {
+            y = margin;
+        }
+        
+        // Ensure tooltip doesn't go off the left of the screen
+        if (x < margin) {
+            x = margin;
+        }
+        
+        tooltip.style.left = x + 'px';
+        tooltip.style.top = y + 'px';
+    }
+
+    function pauseTooltip() { 
+        isPaused = true; 
+        tooltip.classList.add('paused'); 
+    }
+    
+    function unpauseTooltip() {
+        isPaused = false; 
+        tooltip.classList.remove('paused');
+        tooltip.style.display = 'none';
+        document.querySelectorAll('.tile').forEach(t => t.classList.remove('active-tile'));
+    }
+
+    window.onclick = (e) => { 
+        if (isPaused && !tooltip.contains(e.target)) unpauseTooltip(); 
+    };
+    
+    backBtn.onclick = () => {
+        render('root');
+    };
+    
+    // Handle window resize
+    window.addEventListener('resize', () => {
+        if (isPaused) {
+            tooltip.style.display = 'none';
+        }
+    });
+    
+    // Initial render
+    render('root');
+</script>
+</body>
+</html>

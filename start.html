@@ -1,0 +1,2100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bond Calculator - Full Amortization</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1e40af;
+            --accent: #3b82f6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #06b6d4;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; 
+        }
+
+        body { 
+            background: var(--bg); 
+            color: var(--text-main); 
+            padding: 1.5rem; 
+            line-height: 1.6; 
+            min-height: 100vh;
+        }
+
+        .container { 
+            max-width: 1800px; 
+            margin: 0 auto; 
+            display: grid; 
+            grid-template-columns: 400px 1fr; 
+            gap: 1.5rem; 
+        }
+
+        /* Header */
+        .header { 
+            grid-column: 1 / -1; 
+            margin-bottom: 1.5rem; 
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .header h1 { 
+            font-size: 1.75rem; 
+            color: var(--primary); 
+            font-weight: 700; 
+        }
+        .header p { 
+            color: var(--text-muted); 
+            font-size: 0.95rem;
+        }
+        .website-link {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            color: var(--accent);
+            font-weight: 500;
+            transition: all 0.2s;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: white;
+        }
+        .website-link:hover {
+            background: #eff6ff;
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+        .website-link i {
+            font-size: 1.25rem;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .export-btn {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+        }
+        .export-btn:hover {
+            background: #0da271;
+            transform: translateY(-1px);
+        }
+
+        /* Top Summary Cards */
+        .top-summary {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        @media (max-width: 1400px) {
+            .top-summary {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        @media (max-width: 768px) {
+            .top-summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        .top-card {
+            background: white;
+            padding: 1.25rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+        .top-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .top-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .top-subtext {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+        .top-card.highlight {
+            border-left: 4px solid var(--success);
+        }
+
+        /* Card Styling */
+        .card { 
+            background: var(--card); 
+            border-radius: 10px; 
+            border: 1px solid var(--border); 
+            box-shadow: var(--shadow);
+            overflow: hidden; 
+        }
+        .card-header { 
+            padding: 1.25rem; 
+            border-bottom: 1px solid var(--border); 
+            font-weight: 600; 
+            font-size: 1rem;
+            background: #f8fafc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Input Styles */
+        .card-content { padding: 1.25rem; }
+        .input-group { margin-bottom: 1rem; }
+        .input-group label { 
+            display: block; 
+            font-size: 0.85rem; 
+            font-weight: 500; 
+            color: var(--text-muted); 
+            margin-bottom: 0.375rem; 
+        }
+        .input-wrapper { 
+            position: relative; 
+            display: flex;
+            align-items: center;
+        }
+        .input-wrapper span { 
+            position: absolute; 
+            left: 12px; 
+            color: var(--text-muted); 
+            font-weight: 500; 
+            font-size: 0.85rem;
+        }
+        input, select { 
+            width: 100%; 
+            padding: 0.75rem 0.75rem 0.75rem 2.5rem; 
+            border: 1px solid var(--border); 
+            border-radius: 6px; 
+            font-size: 0.95rem; 
+            transition: all 0.2s;
+            background: white;
+        }
+        input:focus, select:focus { 
+            outline: none; 
+            border-color: var(--accent); 
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); 
+        }
+
+        /* Options */
+        .options {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+        .option-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        .option-tab {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: white;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .option-tab:hover {
+            border-color: var(--accent);
+            background: #eff6ff;
+        }
+        .option-tab.active {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: white;
+        }
+
+        /* Charts Container */
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        @media (max-width: 1400px) {
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        .chart-card {
+            background: white;
+            padding: 1.25rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            height: 350px;
+            display: flex;
+            flex-direction: column;
+        }
+        .chart-header {
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+            color: var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .chart-container {
+            flex: 1;
+            position: relative;
+            min-height: 0;
+        }
+        .chart-container canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        /* Payment Table */
+        .payment-table-container {
+            max-height: 500px;
+            overflow: auto;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: white;
+        }
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            font-size: 0.85rem; 
+        }
+        th { 
+            position: sticky; 
+            top: 0; 
+            background: #f8fafc; 
+            padding: 0.875rem; 
+            text-align: left; 
+            font-weight: 600; 
+            border-bottom: 2px solid var(--border);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+        td { 
+            padding: 0.75rem; 
+            border-bottom: 1px solid var(--border); 
+        }
+        tr:hover { 
+            background: #f8fafc; 
+        }
+        tr:nth-child(even) {
+            background: #fafafa;
+        }
+        tr:nth-child(even):hover {
+            background: #f1f5f9;
+        }
+
+        /* Table Navigation */
+        .table-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            padding: 0.5rem 0;
+        }
+        .page-info {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        .nav-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .nav-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: white;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        .nav-btn:hover {
+            background: #f1f5f9;
+        }
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Export Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+        .export-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .export-option {
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+        }
+        .export-option:hover {
+            border-color: var(--accent);
+            background: #eff6ff;
+        }
+        .export-option h4 {
+            color: var(--primary);
+            margin-bottom: 0.25rem;
+            font-size: 1rem;
+        }
+        .export-option p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .container { 
+                grid-template-columns: 1fr; 
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+            .header-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .top-summary {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Utility */
+        .text-success { color: var(--success); }
+        .text-danger { color: var(--danger); }
+        .text-warning { color: var(--warning); }
+        .mb-1 { margin-bottom: 0.5rem; }
+        .mt-1 { margin-top: 0.5rem; }
+        .flex {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Radio Button Styles */
+        .radio-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+            padding: 0.5rem 0;
+        }
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .radio-option input[type="radio"] {
+            width: auto;
+            margin: 0;
+            cursor: pointer;
+        }
+        .capitalized {
+            text-decoration: line-through;
+            opacity: 0.7;
+            color: var(--text-muted);
+        }
+        .top-value-additional {
+            font-size: 0.9rem;
+            color: var(--warning);
+            font-weight: 600;
+            margin-top: 0.25rem;
+        }
+        .top-value-detail {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 0.125rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="header-content">
+        <div>
+            <h1>Bond Calculator</h1>
+            <p>Full amortization schedule with interactive charts</p>
+        </div>
+        <a href="https://giftnhlenyama.co.za/" target="_blank" class="website-link">
+            <i class="fas fa-external-link-alt"></i>
+            Visit Gift & Nhlenyama
+        </a>
+    </div>
+    <div class="header-actions">
+        <button class="export-btn" onclick="showExportModal()">
+            <i class="fas fa-file-export"></i>
+            Export to Excel
+        </button>
+    </div>
+</div>
+
+<!-- Top Summary Cards -->
+<div class="top-summary">
+    <div class="top-card">
+        <div class="top-label">Loan Amount</div>
+        <div id="top-loan-amount" class="top-value">R 0</div>
+        <div class="top-subtext">Amount borrowed</div>
+    </div>
+    
+    <div class="top-card">
+        <div class="top-label">Monthly Payment</div>
+        <div id="top-monthly-payment" class="top-value">R 0</div>
+        <div class="top-subtext">Base repayment amount</div>
+    </div>
+    
+    <div class="top-card">
+        <div class="top-label">Total Interest</div>
+        <div id="top-total-interest" class="top-value">R 0</div>
+        <div class="top-subtext">Interest over loan term</div>
+    </div>
+    
+    <div class="top-card highlight">
+        <div class="top-label">Loan Completion Time</div>
+        <div id="top-completion-time" class="top-value">0 Years</div>
+        <div class="top-subtext">Time to fully repay loan</div>
+    </div>
+    
+    <div class="top-card">
+        <div class="top-label">Initiation Fee</div>
+        <div id="top-initiation-fee" class="top-value">R 0</div>
+        <div class="top-subtext">One-time setup fee</div>
+    </div>
+    
+    <div class="top-card">
+        <div class="top-label">Total Cost</div>
+        <div id="top-total-cost" class="top-value">R 0</div>
+        <div class="top-subtext">Loan + Interest + Fees</div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Left Panel - Inputs -->
+    <div class="card">
+        <div class="card-header">
+            <span>Loan Details</span>
+            <button onclick="resetAll()" style="background: none; border: none; color: var(--accent); cursor: pointer; font-size: 0.85rem; padding: 0.25rem 0.5rem;">
+                <i class="fas fa-redo"></i> Reset All
+            </button>
+        </div>
+        <div class="card-content">
+            <div class="input-group">
+                <label>Property Price</label>
+                <div class="input-wrapper">
+                    <span>R</span>
+                    <input type="number" id="price" value="0" min="0" step="1000" oninput="handleInputChange()">
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label>Deposit Amount</label>
+                <div class="input-wrapper">
+                    <span>R</span>
+                    <input type="number" id="deposit" value="0" min="0" step="1000" oninput="handleInputChange()">
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label>Interest Rate (%)</label>
+                <div class="input-wrapper">
+                    <span>%</span>
+                    <input type="number" id="rate" value="11.5" step="0.01" min="0" max="30" oninput="handleInputChange()">
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label>Loan Term (Years)</label>
+                <div class="input-wrapper">
+                    <span>#</span>
+                    <input type="number" id="years" value="20" min="1" max="30" oninput="handleInputChange()">
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label>Monthly Bank Fee</label>
+                <div class="input-wrapper">
+                    <span>R</span>
+                    <input type="number" id="bankFee" value="70" min="0" step="10" oninput="handleInputChange()">
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label>Initiation Fee</label>
+                <div class="input-wrapper">
+                    <span>R</span>
+                    <input type="number" id="initiationFee" value="5000" min="0" step="100" oninput="handleInputChange()">
+                </div>
+                <!-- Radio buttons for initiation fee payment -->
+                <div class="radio-group">
+                    <label class="radio-option">
+                        <input type="radio" name="initiationFeePaid" value="paid" checked onchange="handleRadioChange()">
+                        Paid (Included in deposit)
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="initiationFeePaid" value="capitalised" onchange="handleRadioChange()">
+                        Capitalised (Added to loan)
+                    </label>
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label>Payment Schedule</label>
+                <select id="schedule" onchange="handleInputChange()">
+                    <option value="monthly">Monthly</option>
+                    <option value="biweekly">Every 2 Weeks</option>
+                    <option value="weekly">Every Week</option>
+                </select>
+            </div>
+
+            <div class="options">
+                <label style="display: block; margin-bottom: 0.75rem; font-weight: 500; color: var(--text-main);">Extra Payments</label>
+                <div class="option-tabs">
+                    <button class="option-tab active" onclick="selectOption(0)">Standard</button>
+                    <button class="option-tab" onclick="selectOption(1)">+R500</button>
+                    <button class="option-tab" onclick="selectOption(2)">+R1000</button>
+                    <button class="option-tab" onclick="selectOption(3)">+R2000</button>
+                </div>
+                
+                <div class="input-group">
+                    <label>Custom Extra Payment</label>
+                    <div class="input-wrapper">
+                        <span>R</span>
+                        <input type="number" id="customExtra" value="0" min="0" step="100" oninput="handleCustomExtraChange()">
+                    </div>
+                </div>
+                
+                <button onclick="calculateAll()" style="width: 100%; padding: 0.75rem; background: var(--accent); color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; margin-top: 1rem;">
+                    <i class="fas fa-calculator"></i> Calculate
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Panel - Results -->
+    <div>
+        <!-- Charts -->
+        <div class="charts-container">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <span>Balance Over Time</span>
+                    <span style="font-size: 0.85rem; color: var(--text-muted);">All Options</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="balanceChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-card">
+                <div class="chart-header">
+                    <span>Payment Composition</span>
+                    <span style="font-size: 0.85rem; color: var(--text-muted);" id="selectedOptionName">Standard</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="compositionChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- New Graph 1: Interest vs Principal Payment -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <span>Interest vs Principal Payment</span>
+                    <span style="font-size: 0.85rem; color: var(--text-muted);" id="selectedOptionName2">Standard</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="interestVsPrincipalChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- New Graph 2: Interest Savings Comparison (Changed from Cumulative Interest) -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <span>Interest Savings with Extra Payments</span>
+                    <span style="font-size: 0.85rem; color: var(--text-muted);">Compared to Standard</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="interestSavingsChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Full Payment Schedule -->
+        <div class="card">
+            <div class="card-header">
+                <span>Full Payment Schedule</span>
+                <span style="font-size: 0.85rem; color: var(--text-muted);" id="paymentCount">0 payments</span>
+            </div>
+            <div class="card-content">
+                <div class="payment-table-container">
+                    <table id="paymentTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Year</th>
+                                <th>Month</th>
+                                <th>Payment</th>
+                                <th>Interest</th>
+                                <th>Principal</th>
+                                <th>Bank Fee</th>
+                                <th>Total</th>
+                                <th>Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody id="paymentBody">
+                            <tr>
+                                <td colspan="9" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                                    Click "Calculate" to see payment schedule
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="table-nav">
+                    <div class="page-info" id="pageInfo">Showing 0 payments</div>
+                    <div class="nav-buttons">
+                        <button class="nav-btn" onclick="changePage(-1)" id="prevBtn" disabled>
+                            <i class="fas fa-chevron-left"></i> Previous
+                        </button>
+                        <button class="nav-btn" onclick="changePage(1)" id="nextBtn" disabled>
+                            Next <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+</div>
+    </div>
+</div>
+
+<!-- Export Modal -->
+<div class="modal" id="exportModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Export to Excel</h3>
+            <button class="modal-close" onclick="closeExportModal()">&times;</button>
+        </div>
+        <p class="text-muted mb-1">Choose what to export:</p>
+        
+        <div class="export-options">
+            <button class="export-option" onclick="exportExcel('summary')">
+                <h4><i class="fas fa-clipboard-list"></i> Summary Report</h4>
+                <p>Loan details and all options comparison</p>
+            </button>
+            
+            <button class="export-option" onclick="exportExcel('full_schedule')">
+                <h4><i class="fas fa-calendar-alt"></i> Full Payment Schedule</h4>
+                <p>Complete payment-by-payment schedule</p>
+            </button>
+            
+            <button class="export-option" onclick="exportExcel('yearly_summary')">
+                <h4><i class="fas fa-chart-bar"></i> Yearly Summary</h4>
+                <p>Aggregated yearly totals and balances</p>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Simple working bond calculator
+    let repaymentOptions = [
+        { name: "Standard", extra: 0 },
+        { name: "+R500 Extra", extra: 500 },
+        { name: "+R1000 Extra", extra: 1000 },
+        { name: "+R2000 Extra", extra: 2000 }
+    ];
+    
+    let selectedOption = 0;
+    let calculationResults = {};
+    let currentPage = 1;
+    const pageSize = 50;
+    
+    // Add global variable for initiation fee status
+    let isInitiationFeeCapitalised = false;
+    let needsRecalculation = true;
+
+    // Charts
+    let balanceChart = null;
+    let compositionChart = null;
+    let interestVsPrincipalChart = null;
+    let interestSavingsChart = null;
+
+    // Initialize
+    function resetAll() {
+        document.getElementById('price').value = 0;
+        document.getElementById('deposit').value = 0;
+        document.getElementById('rate').value = 11.5;
+        document.getElementById('years').value = 20;
+        document.getElementById('bankFee').value = 70;
+        document.getElementById('initiationFee').value = 5000;
+        document.getElementById('customExtra').value = 0;
+        document.getElementById('schedule').value = 'monthly';
+        
+        // Reset radio button to "Paid"
+        document.querySelector('input[name="initiationFeePaid"][value="paid"]').checked = true;
+        isInitiationFeeCapitalised = false;
+        
+        repaymentOptions = [
+            { name: "Standard", extra: 0 },
+            { name: "+R500 Extra", extra: 500 },
+            { name: "+R1000 Extra", extra: 1000 },
+            { name: "+R2000 Extra", extra: 2000 }
+        ];
+        
+        selectedOption = 0;
+        updateOptionTabs();
+        updateTopCards(); // Reset top cards to zero
+        
+        // Clear calculation results
+        calculationResults = {};
+        showEmptyResults();
+        needsRecalculation = true;
+    }
+
+    function selectOption(index) {
+        selectedOption = index;
+        updateOptionTabs();
+        
+        // If we have calculations, update the display for the selected option
+        if (Object.keys(calculationResults).length > 0) {
+            updateDisplay();
+        }
+    }
+
+    function updateOptionTabs() {
+        const tabs = document.querySelectorAll('.option-tab');
+        tabs.forEach((tab, index) => {
+            if (index === selectedOption) {
+                tab.classList.add('active');
+            } else {
+                tab.classList.remove('active');
+            }
+        });
+        document.getElementById('selectedOptionName').textContent = repaymentOptions[selectedOption].name;
+        document.getElementById('selectedOptionName2').textContent = repaymentOptions[selectedOption].name;
+        document.getElementById('customExtra').value = repaymentOptions[selectedOption].extra;
+    }
+
+    function updateCustomOption() {
+        const extra = parseFloat(document.getElementById('customExtra').value) || 0;
+        repaymentOptions[selectedOption].extra = extra;
+        if (selectedOption > 0) {
+            repaymentOptions[selectedOption].name = extra > 0 ? `+R${extra} Extra` : "Standard";
+            document.querySelectorAll('.option-tab')[selectedOption].textContent = repaymentOptions[selectedOption].name;
+        }
+        
+        // Mark for recalculation
+        needsRecalculation = true;
+    }
+
+    function handleCustomExtraChange() {
+        updateCustomOption();
+        
+        // Auto-calculate if we already have results
+        if (Object.keys(calculationResults).length > 0) {
+            calculateAll();
+        }
+    }
+
+    function handleInputChange() {
+        // Mark for recalculation
+        needsRecalculation = true;
+        
+        // Auto-calculate if we already have results
+        if (Object.keys(calculationResults).length > 0) {
+            calculateAll();
+        }
+    }
+
+    function handleRadioChange() {
+        updateInitiationFeeStatus();
+        
+        // Auto-calculate if we already have results
+        if (Object.keys(calculationResults).length > 0) {
+            calculateAll();
+        }
+    }
+
+    // Add function to handle initiation fee status
+    function updateInitiationFeeStatus() {
+        const radioValue = document.querySelector('input[name="initiationFeePaid"]:checked').value;
+        isInitiationFeeCapitalised = (radioValue === 'capitalised');
+        needsRecalculation = true;
+    }
+
+    // Main calculation function
+    function calculateAll() {
+        // Get input values
+        const price = parseFloat(document.getElementById('price').value) || 0;
+        const deposit = parseFloat(document.getElementById('deposit').value) || 0;
+        const loanAmount = price - deposit;
+        const annualRate = parseFloat(document.getElementById('rate').value) || 0;
+        const years = parseInt(document.getElementById('years').value) || 0;
+        const bankFee = parseFloat(document.getElementById('bankFee').value) || 0;
+        const initiationFee = parseFloat(document.getElementById('initiationFee').value) || 0;
+        const schedule = document.getElementById('schedule').value;
+
+        // Validate
+        if (loanAmount <= 0 || annualRate <= 0 || years <= 0) {
+            alert("Please enter valid loan amount, interest rate, and loan term.");
+            return;
+        }
+
+        // Update initiation fee status
+        updateInitiationFeeStatus();
+
+        // Calculate each option
+        calculationResults = {};
+        
+        repaymentOptions.forEach((option, index) => {
+            const result = calculateLoanSchedule(
+                loanAmount,
+                annualRate,
+                years,
+                bankFee,
+                initiationFee,
+                option.extra,
+                schedule
+            );
+            calculationResults[index] = {
+                name: option.name,
+                ...result
+            };
+        });
+
+        // Update display
+        updateDisplay();
+        needsRecalculation = false;
+    }
+
+    function calculateLoanSchedule(principal, annualRate, years, bankFee, initiationFee, extraPayment, schedule) {
+        // Convert annual rate to monthly
+        const monthlyRate = annualRate / 100 / 12;
+        const totalMonths = years * 12;
+        
+        // Handle capitalised initiation fee
+        let adjustedPrincipal = principal;
+        if (isInitiationFeeCapitalised) {
+            adjustedPrincipal += initiationFee;
+        }
+        
+        // Calculate payment frequency
+        let periodsPerYear = 12;
+        let ratePerPeriod = monthlyRate;
+        
+        if (schedule === 'biweekly') {
+            periodsPerYear = 26;
+            ratePerPeriod = annualRate / 100 / 26;
+        } else if (schedule === 'weekly') {
+            periodsPerYear = 52;
+            ratePerPeriod = annualRate / 100 / 52;
+        }
+        
+        const totalPeriods = years * periodsPerYear;
+        
+        // Calculate monthly payment using PMT formula with adjusted principal
+        const periodPayment = adjustedPrincipal * (ratePerPeriod * Math.pow(1 + ratePerPeriod, totalPeriods)) / 
+                              (Math.pow(1 + ratePerPeriod, totalPeriods) - 1);
+        
+        // Calculate bank fee per period
+        const feePerPeriod = bankFee * (12 / periodsPerYear);
+        
+        // Calculate amortization schedule
+        let balance = adjustedPrincipal;
+        let totalInterest = 0;
+        const payments = [];
+        
+        // Add Month 0 - Starting balance
+        payments.push({
+            period: 0,
+            year: 0,
+            month: 0,
+            payment: 0,
+            interest: 0,
+            principal: 0,
+            fee: 0,
+            total: 0,
+            balance: balance
+        });
+        
+        let period = 0;
+        while (balance > 0 && period < totalPeriods * 2) { // Safety limit
+            period++;
+            
+            const interest = balance * ratePerPeriod;
+            totalInterest += interest;
+            
+            // Calculate payment for this period (include extra payment adjusted for frequency)
+            let extraPaymentPerPeriod = extraPayment * (12 / periodsPerYear);
+            let payment = periodPayment + extraPaymentPerPeriod;
+            
+            // Don't overpay
+            if (payment > balance + interest) {
+                payment = balance + interest;
+            }
+            
+            const principalPaid = payment - interest;
+            const totalPayment = payment + feePerPeriod;
+            
+            balance -= principalPaid;
+            if (balance < 0) balance = 0;
+            
+            payments.push({
+                period: period,
+                year: Math.ceil(period / periodsPerYear),
+                month: period % periodsPerYear === 0 ? periodsPerYear : period % periodsPerYear,
+                payment: payment,
+                interest: interest,
+                principal: principalPaid,
+                fee: feePerPeriod,
+                total: totalPayment,
+                balance: balance
+            });
+            
+            if (balance <= 0.01) break;
+        }
+        
+        // Calculate totals
+        const totalFees = (feePerPeriod * (payments.length - 1)) + (isInitiationFeeCapitalised ? 0 : initiationFee);
+        const totalCost = principal + totalInterest + totalFees + (isInitiationFeeCapitalised ? initiationFee : 0);
+        const totalYears = (payments.length - 1) / periodsPerYear;
+        
+        return {
+            loanAmount: principal,
+            adjustedLoanAmount: adjustedPrincipal,
+            monthlyPayment: periodPayment * (periodsPerYear / 12),
+            extraMonthlyPayment: extraPayment,
+            totalInterest: totalInterest,
+            totalFees: totalFees,
+            initiationFee: initiationFee,
+            isInitiationFeeCapitalised: isInitiationFeeCapitalised,
+            totalCost: totalCost,
+            totalPeriods: payments.length - 1, // Excluding Month 0
+            totalYears: totalYears,
+            payments: payments
+        };
+    }
+
+    function updateDisplay() {
+        const result = calculationResults[selectedOption];
+        
+        if (!result) {
+            showEmptyResults();
+            return;
+        }
+        
+        // Update top summary cards
+        updateTopCards(result);
+        
+        // Update payment count (excluding Month 0)
+        document.getElementById('paymentCount').textContent = `${result.totalPeriods} payments (${result.totalYears.toFixed(1)} years)`;
+        
+        // Update charts
+        updateCharts();
+        
+        // Show payment schedule
+        currentPage = 1;
+        showPaymentPage();
+    }
+
+    function updateTopCards(result = null) {
+        if (!result) {
+            // Reset to zero
+            document.getElementById('top-loan-amount').textContent = 'R 0';
+            document.getElementById('top-monthly-payment').textContent = 'R 0';
+            document.getElementById('top-total-interest').textContent = 'R 0';
+            document.getElementById('top-completion-time').textContent = '0 Years';
+            document.getElementById('top-initiation-fee').textContent = 'R 0';
+            document.getElementById('top-total-cost').textContent = 'R 0';
+            return;
+        }
+        
+        // Update with calculated values
+        const loanAmountElement = document.getElementById('top-loan-amount');
+        if (result.isInitiationFeeCapitalised) {
+            loanAmountElement.innerHTML = 'R ' + formatNumber(result.loanAmount) + 
+                                         '<div class="top-value-additional">(+R' + 
+                                         formatNumber(result.initiationFee) + ' capitalised fee)</div>' +
+                                         '<div class="top-value-detail">Total: R' + formatNumber(result.adjustedLoanAmount) + '</div>';
+        } else {
+            loanAmountElement.innerHTML = 'R ' + formatNumber(result.loanAmount);
+        }
+        
+        // Update monthly payment - this will automatically reflect changes from extra payments
+        const monthlyPaymentElement = document.getElementById('top-monthly-payment');
+        const basePayment = result.monthlyPayment;
+        const extraPayment = result.extraMonthlyPayment;
+        const totalPayment = basePayment + extraPayment;
+        
+        if (extraPayment > 0) {
+            monthlyPaymentElement.innerHTML = 'R ' + formatNumber(totalPayment) + 
+                                            '<div class="top-value-detail">(Base: R' + formatNumber(basePayment) + ' + Extra: R' + formatNumber(extraPayment) + ')</div>';
+        } else {
+            monthlyPaymentElement.textContent = 'R ' + formatNumber(totalPayment);
+        }
+        
+        // Update total interest
+        document.getElementById('top-total-interest').textContent = 'R ' + formatNumber(result.totalInterest);
+        
+        // Update completion time
+        const completionElement = document.getElementById('top-completion-time');
+        completionElement.textContent = result.totalYears.toFixed(1) + ' Years';
+        
+        // Highlight completion time if less than original term
+        const originalYears = parseInt(document.getElementById('years').value) || 20;
+        if (result.totalYears < originalYears) {
+            completionElement.classList.add('text-success');
+            completionElement.classList.remove('text-danger');
+        } else if (result.totalYears > originalYears) {
+            completionElement.classList.add('text-danger');
+            completionElement.classList.remove('text-success');
+        } else {
+            completionElement.classList.remove('text-success', 'text-danger');
+        }
+        
+        // Update initiation fee with capitalised styling
+        const initiationFeeElement = document.getElementById('top-initiation-fee');
+        if (result.isInitiationFeeCapitalised) {
+            initiationFeeElement.innerHTML = '<span class="capitalized">R ' + formatNumber(result.initiationFee) + '</span>' +
+                                            '<div class="top-subtext">Capitalised (added to loan)</div>';
+        } else {
+            initiationFeeElement.innerHTML = 'R ' + formatNumber(result.initiationFee) +
+                                            '<div class="top-subtext">Paid separately</div>';
+        }
+        
+        // Update total cost
+        document.getElementById('top-total-cost').textContent = 'R ' + formatNumber(result.totalCost);
+    }
+
+    function updateCharts() {
+        updateBalanceChart();
+        updateCompositionChart();
+        updateInterestVsPrincipalChart();
+        updateInterestSavingsChart();
+    }
+
+    function updateBalanceChart() {
+        const ctx = document.getElementById('balanceChart');
+        
+        // Destroy old chart if exists
+        if (balanceChart) {
+            balanceChart.destroy();
+        }
+        
+        // Prepare data
+        const datasets = [];
+        const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444'];
+        
+        // Check if we have data
+        if (!calculationResults[0] || !calculationResults[0].payments) {
+            // Create empty chart with message
+            balanceChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    datasets: []
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { 
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                boxWidth: 12,
+                                font: { size: 10 }
+                            }
+                        }
+                    }
+                }
+            });
+            return;
+        }
+        
+        // Add each option to the chart
+        repaymentOptions.forEach((option, index) => {
+            const result = calculationResults[index];
+            if (result && result.payments.length > 0) {
+                // Sample data for better performance
+                const dataPoints = [];
+                const step = Math.max(1, Math.floor(result.payments.length / 50));
+                
+                for (let i = 0; i < result.payments.length; i += step) {
+                    const payment = result.payments[i];
+                    dataPoints.push({
+                        x: payment.period,
+                        y: payment.balance
+                    });
+                }
+                
+                // Add last point
+                const lastPayment = result.payments[result.payments.length - 1];
+                dataPoints.push({
+                    x: lastPayment.period,
+                    y: lastPayment.balance
+                });
+                
+                datasets.push({
+                    label: option.name,
+                    data: dataPoints,
+                    borderColor: colors[index],
+                    backgroundColor: colors[index] + '20',
+                    borderWidth: 2,
+                    fill: false,
+                    tension: 0.3,
+                    pointRadius: 0
+                });
+            }
+        });
+        
+        // Create chart
+        balanceChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                datasets: datasets
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            padding: 10,
+                            font: { size: 10 },
+                            boxWidth: 12
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `${context.dataset.label}: R${formatNumber(context.parsed.y)}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Payment Number',
+                            font: { size: 11 }
+                        },
+                        type: 'linear',
+                        ticks: {
+                            font: { size: 10 }
+                        }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Balance (R)',
+                            font: { size: 11 }
+                        },
+                        beginAtZero: true,
+                        ticks: {
+                            font: { size: 10 },
+                            callback: function(value) {
+                                if (value >= 1000000) return 'R' + (value / 1000000).toFixed(1) + 'M';
+                                if (value >= 1000) return 'R' + (value / 1000).toFixed(0) + 'k';
+                                return 'R' + value;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function updateCompositionChart() {
+        const ctx = document.getElementById('compositionChart');
+        const result = calculationResults[selectedOption];
+        
+        // Destroy old chart if exists
+        if (compositionChart) {
+            compositionChart.destroy();
+        }
+        
+        if (!result || !result.payments || result.payments.length === 0) {
+            // Create empty chart
+            compositionChart = new Chart(ctx, {
+                type: 'bar',
+                data: { datasets: [] },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+            return;
+        }
+        
+        // Calculate yearly totals for first 5 years (excluding Month 0)
+        const yearlyData = {};
+        result.payments.forEach(payment => {
+            if (payment.period > 0) { // Skip Month 0
+                const year = payment.year;
+                if (year <= 5) { // Limit to first 5 years for readability
+                    if (!yearlyData[year]) {
+                        yearlyData[year] = { interest: 0, principal: 0, fees: 0 };
+                    }
+                    yearlyData[year].interest += payment.interest;
+                    yearlyData[year].principal += payment.principal;
+                    yearlyData[year].fees += payment.fee;
+                }
+            }
+        });
+        
+        const years = Object.keys(yearlyData).sort((a, b) => a - b);
+        const interestData = years.map(year => yearlyData[year].interest);
+        const principalData = years.map(year => yearlyData[year].principal);
+        const feesData = years.map(year => yearlyData[year].fees);
+        
+        // Create chart
+        compositionChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: years.map(year => `Year ${year}`),
+                datasets: [
+                    {
+                        label: 'Principal',
+                        data: principalData,
+                        backgroundColor: '#3b82f6',
+                        stack: 'stack1'
+                    },
+                    {
+                        label: 'Interest',
+                        data: interestData,
+                        backgroundColor: '#ef4444',
+                        stack: 'stack1'
+                    },
+                    {
+                        label: 'Bank Fees',
+                        data: feesData,
+                        backgroundColor: '#f59e0b',
+                        stack: 'stack1'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            padding: 10,
+                            font: { size: 10 },
+                            boxWidth: 12
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        stacked: true,
+                        grid: { display: false },
+                        ticks: {
+                            font: { size: 10 }
+                        }
+                    },
+                    y: {
+                        stacked: true,
+                        title: { 
+                            display: true, 
+                            text: 'Amount (R)',
+                            font: { size: 11 }
+                        },
+                        ticks: {
+                            font: { size: 10 },
+                            callback: function(value) {
+                                if (value >= 1000000) return 'R' + (value / 1000000).toFixed(1) + 'M';
+                                if (value >= 1000) return 'R' + (value / 1000).toFixed(0) + 'k';
+                                return 'R' + value;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function updateInterestVsPrincipalChart() {
+        const ctx = document.getElementById('interestVsPrincipalChart');
+        const result = calculationResults[selectedOption];
+        
+        // Destroy old chart if exists
+        if (interestVsPrincipalChart) {
+            interestVsPrincipalChart.destroy();
+        }
+        
+        if (!result || !result.payments || result.payments.length === 0) {
+            // Create empty chart
+            interestVsPrincipalChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: { datasets: [] },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+            return;
+        }
+        
+        // Calculate total interest and total principal (excluding Month 0)
+        let totalInterest = 0;
+        let totalPrincipal = 0;
+        let totalFees = 0;
+        
+        result.payments.forEach(payment => {
+            if (payment.period > 0) { // Skip Month 0
+                totalInterest += payment.interest;
+                totalPrincipal += payment.principal;
+                totalFees += payment.fee;
+            }
+        });
+        
+        // Add initiation fee to total fees if not capitalised
+        if (!result.isInitiationFeeCapitalised) {
+            totalFees += result.initiationFee;
+        }
+        
+        // Create pie chart data
+        const chartData = {
+            labels: ['Interest', 'Principal', 'Fees'],
+            datasets: [{
+                data: [totalInterest, totalPrincipal, totalFees],
+                backgroundColor: ['#ef4444', '#3b82f6', '#f59e0b'],
+                borderColor: ['#dc2626', '#1d4ed8', '#d97706'],
+                borderWidth: 1,
+                hoverOffset: 15
+            }]
+        };
+        
+        // Create chart
+        interestVsPrincipalChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: chartData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '60%',
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            padding: 10,
+                            font: { size: 10 },
+                            boxWidth: 10,
+                            generateLabels: function(chart) {
+                                const data = chart.data;
+                                if (data.labels.length && data.datasets.length) {
+                                    return data.labels.map((label, i) => {
+                                        const value = data.datasets[0].data[i];
+                                        const percentage = ((value / (totalInterest + totalPrincipal + totalFees)) * 100).toFixed(1);
+                                        return {
+                                            text: `${label}: ${percentage}%`,
+                                            fillStyle: data.datasets[0].backgroundColor[i],
+                                            strokeStyle: data.datasets[0].borderColor[i],
+                                            lineWidth: 1,
+                                            hidden: false,
+                                            index: i
+                                        };
+                                    });
+                                }
+                                return [];
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.raw || 0;
+                                const percentage = ((value / (totalInterest + totalPrincipal + totalFees)) * 100).toFixed(1);
+                                return `${label}: R${formatNumber(value)} (${percentage}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function updateInterestSavingsChart() {
+        const ctx = document.getElementById('interestSavingsChart');
+        
+        // Destroy old chart if exists
+        if (interestSavingsChart) {
+            interestSavingsChart.destroy();
+        }
+        
+        // Check if we have data
+        if (!calculationResults[0] || !calculationResults[0].totalInterest) {
+            // Create empty chart
+            interestSavingsChart = new Chart(ctx, {
+                type: 'bar',
+                data: { datasets: [] },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+            return;
+        }
+        
+        // Calculate interest savings compared to standard option
+        const standardInterest = calculationResults[0].totalInterest;
+        const labels = [];
+        const interestData = [];
+        const savingsData = [];
+        const colors = [];
+        
+        repaymentOptions.forEach((option, index) => {
+            const result = calculationResults[index];
+            if (result) {
+                labels.push(option.name);
+                interestData.push(result.totalInterest);
+                
+                // Calculate savings compared to standard
+                const savings = standardInterest - result.totalInterest;
+                savingsData.push(savings);
+                
+                // Color code: green for savings, blue for standard
+                if (index === 0) {
+                    colors.push('#3b82f6'); // Blue for standard
+                } else if (savings > 0) {
+                    colors.push('#10b981'); // Green for savings
+                } else {
+                    colors.push('#ef4444'); // Red for negative savings
+                }
+            }
+        });
+        
+        // Create chart
+        interestSavingsChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Total Interest',
+                        data: interestData,
+                        backgroundColor: colors,
+                        borderColor: colors.map(color => color.replace('0.8', '1')),
+                        borderWidth: 1,
+                        yAxisID: 'y'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const interest = context.raw;
+                                const optionIndex = context.dataIndex;
+                                
+                                if (optionIndex === 0) {
+                                    return `Total Interest: R${formatNumber(interest)}`;
+                                } else {
+                                    const savings = standardInterest - interest;
+                                    return [
+                                        `Total Interest: R${formatNumber(interest)}`,
+                                        `Savings vs Standard: R${formatNumber(savings)}`,
+                                        `Time Saved: ${calculationResults[0].totalYears.toFixed(1)}y → ${calculationResults[optionIndex].totalYears.toFixed(1)}y`
+                                    ];
+                                }
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: {
+                            font: { size: 10 }
+                        }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Total Interest (R)',
+                            font: { size: 11 }
+                        },
+                        ticks: {
+                            font: { size: 10 },
+                            callback: function(value) {
+                                if (value >= 1000000) return 'R' + (value / 1000000).toFixed(1) + 'M';
+                                if (value >= 1000) return 'R' + (value / 1000).toFixed(0) + 'k';
+                                return 'R' + value;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function showPaymentPage() {
+        const result = calculationResults[selectedOption];
+        const tbody = document.getElementById('paymentBody');
+        
+        if (!result || !result.payments || result.payments.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 2rem; color: var(--text-muted);">No payment data available</td></tr>';
+            updateNavButtons();
+            return;
+        }
+        
+        const startIndex = (currentPage - 1) * pageSize;
+        const endIndex = Math.min(startIndex + pageSize, result.payments.length);
+        const pagePayments = result.payments.slice(startIndex, endIndex);
+        
+        let html = '';
+        pagePayments.forEach(payment => {
+            // Highlight Month 0 row
+            const rowClass = payment.period === 0 ? 'style="background-color: #f0f9ff; font-weight: 600;"' : '';
+            html += `
+                <tr ${rowClass}>
+                    <td>${payment.period}</td>
+                    <td>${payment.year}</td>
+                    <td>${payment.month}</td>
+                    <td>${payment.payment > 0 ? 'R' + formatNumber(payment.payment) : 'R 0'}</td>
+                    <td>${payment.interest > 0 ? 'R' + formatNumber(payment.interest) : 'R 0'}</td>
+                    <td>${payment.principal > 0 ? 'R' + formatNumber(payment.principal) : 'R 0'}</td>
+                    <td>${payment.fee > 0 ? 'R' + formatNumber(payment.fee) : 'R 0'}</td>
+                    <td>${payment.total > 0 ? 'R' + formatNumber(payment.total) : 'R 0'}</td>
+                    <td>R${formatNumber(payment.balance)}</td>
+                </tr>
+            `;
+        });
+        
+        tbody.innerHTML = html;
+        
+        // Update page info
+        document.getElementById('pageInfo').textContent = 
+            `Showing ${startIndex + 1}-${endIndex} of ${result.payments.length} payments (including Month 0)`;
+        
+        updateNavButtons();
+    }
+
+    function changePage(direction) {
+        const result = calculationResults[selectedOption];
+        if (!result) return;
+        
+        const totalPages = Math.ceil(result.payments.length / pageSize);
+        const newPage = currentPage + direction;
+        
+        if (newPage >= 1 && newPage <= totalPages) {
+            currentPage = newPage;
+            showPaymentPage();
+        }
+    }
+
+    function updateNavButtons() {
+        const result = calculationResults[selectedOption];
+        if (!result || !result.payments) {
+            document.getElementById('prevBtn').disabled = true;
+            document.getElementById('nextBtn').disabled = true;
+            return;
+        }
+        
+        const totalPages = Math.ceil(result.payments.length / pageSize);
+        document.getElementById('prevBtn').disabled = currentPage <= 1;
+        document.getElementById('nextBtn').disabled = currentPage >= totalPages;
+    }
+
+    function showEmptyResults() {
+        document.getElementById('paymentCount').textContent = '0 payments';
+        
+        document.getElementById('paymentBody').innerHTML = 
+            '<tr><td colspan="9" style="text-align: center; padding: 2rem; color: var(--text-muted);">Click "Calculate" to see payment schedule</td></tr>';
+        
+        document.getElementById('pageInfo').textContent = 'Showing 0 payments';
+        document.getElementById('prevBtn').disabled = true;
+        document.getElementById('nextBtn').disabled = true;
+        
+        // Reset charts
+        if (balanceChart) balanceChart.destroy();
+        if (compositionChart) compositionChart.destroy();
+        if (interestVsPrincipalChart) interestVsPrincipalChart.destroy();
+        if (interestSavingsChart) interestSavingsChart.destroy();
+        
+        // Reset top cards to zero
+        updateTopCards();
+    }
+
+    function formatNumber(num) {
+        return Math.round(num).toLocaleString('en-ZA');
+    }
+
+    // Export functions
+    function showExportModal() {
+        document.getElementById('exportModal').style.display = 'flex';
+    }
+
+    function closeExportModal() {
+        document.getElementById('exportModal').style.display = 'none';
+    }
+
+    function exportExcel(type) {
+        if (Object.keys(calculationResults).length === 0) {
+            alert("Please calculate first before exporting.");
+            return;
+        }
+        
+        switch(type) {
+            case 'summary':
+                exportSummaryReport();
+                break;
+            case 'full_schedule':
+                exportFullSchedule();
+                break;
+            case 'yearly_summary':
+                exportYearlySummary();
+                break;
+        }
+        closeExportModal();
+    }
+
+    function exportSummaryReport() {
+        const wb = XLSX.utils.book_new();
+        const price = parseFloat(document.getElementById('price').value) || 0;
+        const deposit = parseFloat(document.getElementById('deposit').value) || 0;
+        const initiationFee = parseFloat(document.getElementById('initiationFee').value) || 0;
+        const feeStatus = isInitiationFeeCapitalised ? "Capitalised (Added to loan)" : "Paid separately";
+        
+        const summaryData = [
+            ["BOND CALCULATOR SUMMARY REPORT"],
+            ["Generated: " + new Date().toLocaleString()],
+            ["Website: https://giftnhlenyama.co.za/"],
+            [""],
+            ["LOAN DETAILS"],
+            ["Property Price", `R ${formatNumber(price)}`],
+            ["Deposit Amount", `R ${formatNumber(deposit)}`],
+            ["Loan Amount", `R ${formatNumber(price - deposit)}`],
+            ["Initiation Fee", `R ${formatNumber(initiationFee)}`],
+            ["Initiation Fee Status", feeStatus],
+            [""],
+            ["REPAYMENT OPTIONS COMPARISON"],
+            ["Option", "Monthly Payment", "Total Interest", "Total Fees", "Loan Completion", "Total Cost", "Total Payments"]
+        ];
+        
+        Object.values(calculationResults).forEach(result => {
+            summaryData.push([
+                result.name,
+                result.monthlyPayment + result.extraMonthlyPayment,
+                result.totalInterest,
+                result.totalFees,
+                result.totalYears.toFixed(1) + " years",
+                result.totalCost,
+                result.payments.length - 1 // Excluding Month 0
+            ]);
+        });
+        
+        const ws = XLSX.utils.aoa_to_sheet(summaryData);
+        
+        // Apply Arial Narrow font style to all cells
+        const range = XLSX.utils.decode_range(ws['!ref']);
+        for (let R = range.s.r; R <= range.e.r; ++R) {
+            for (let C = range.s.c; C <= range.e.c; ++C) {
+                const cell_address = {c: C, r: R};
+                const cell_ref = XLSX.utils.encode_cell(cell_address);
+                
+                if (!ws[cell_ref]) continue;
+                
+                // Apply Arial Narrow font
+                ws[cell_ref].s = {
+                    font: {
+                        name: 'Arial Narrow',
+                        sz: 11
+                    }
+                };
+                
+                // Apply bold style to headers
+                if (R === 0 || R === 4 || R === 10) {
+                    ws[cell_ref].s.font.bold = true;
+                }
+                
+                // Apply number formatting to currency columns
+                if (R >= 5 && R <= 8 && C === 1) { // Loan details values
+                    ws[cell_ref].s.numFmt = '#,##0';
+                }
+                if (R >= 11 && R <= 14 && (C === 1 || C === 2 || C === 3 || C === 5)) { // Comparison values
+                    ws[cell_ref].s.numFmt = '#,##0';
+                }
+            }
+        }
+        
+        // Set column widths for better readability
+        ws['!cols'] = [
+            {wch: 20}, // Option column
+            {wch: 18}, // Monthly Payment
+            {wch: 18}, // Total Interest
+            {wch: 15}, // Total Fees
+            {wch: 15}, // Loan Completion
+            {wch: 18}, // Total Cost
+            {wch: 15}  // Total Payments
+        ];
+        
+        XLSX.utils.book_append_sheet(wb, ws, "Summary");
+        
+        XLSX.writeFile(wb, `Bond_Summary_${new Date().toISOString().slice(0,10)}.xlsx`);
+    }
+
+    function exportFullSchedule() {
+        const result = calculationResults[selectedOption];
+        if (!result) return;
+        
+        const wb = XLSX.utils.book_new();
+        const scheduleData = [
+            ["FULL PAYMENT SCHEDULE - " + result.name],
+            ["Website: https://giftnhlenyama.co.za/"],
+            ["Generated: " + new Date().toLocaleString()],
+            ["Loan Amount: R " + formatNumber(result.loanAmount)],
+            ["Initiation Fee Status: " + (result.isInitiationFeeCapitalised ? "Capitalised (added to loan)" : "Paid separately")],
+            ["Adjusted Loan Amount: R " + formatNumber(result.adjustedLoanAmount)],
+            ["Monthly Payment: R " + formatNumber(result.monthlyPayment)],
+            ["Extra Payment: R " + formatNumber(result.extraMonthlyPayment)],
+            ["Total Monthly Payment: R " + formatNumber(result.monthlyPayment + result.extraMonthlyPayment)],
+            ["Loan Completion: " + result.totalYears.toFixed(1) + " years"],
+            ["Total Payments: " + result.totalPeriods + " (excluding Month 0)"],
+            [""],
+            ["Payment #", "Year", "Month", "Payment", "Interest", "Principal", "Bank Fee", "Total", "Balance"]
+        ];
+        
+        result.payments.forEach(payment => {
+            scheduleData.push([
+                payment.period,
+                payment.year,
+                payment.month,
+                payment.payment,
+                payment.interest,
+                payment.principal,
+                payment.fee,
+                payment.total,
+                payment.balance
+            ]);
+        });
+        
+        const ws = XLSX.utils.aoa_to_sheet(scheduleData);
+        
+        // Apply Arial Narrow font style to all cells
+        const range = XLSX.utils.decode_range(ws['!ref']);
+        for (let R = range.s.r; R <= range.e.r; ++R) {
+            for (let C = range.s.c; C <= range.e.c; ++C) {
+                const cell_address = {c: C, r: R};
+                const cell_ref = XLSX.utils.encode_cell(cell_address);
+                
+                if (!ws[cell_ref]) continue;
+                
+                // Apply Arial Narrow font
+                ws[cell_ref].s = {
+                    font: {
+                        name: 'Arial Narrow',
+                        sz: 10
+                    }
+                };
+                
+                // Apply bold style to header rows (0-10)
+                if (R <= 10) {
+                    ws[cell_ref].s.font.bold = true;
+                }
+                
+                // Apply bold style to column headers (row 11)
+                if (R === 11) {
+                    ws[cell_ref].s.font.bold = true;
+                    ws[cell_ref].s.alignment = { horizontal: 'center' };
+                }
+                
+                // Highlight Month 0 row
+                if (R === 12) { // First data row (Month 0)
+                    ws[cell_ref].s.fill = {
+                        fgColor: {rgb: "E6F2FF"}
+                    };
+                    ws[cell_ref].s.font = {
+                        name: 'Arial Narrow',
+                        sz: 10,
+                        bold: true
+                    };
+                }
+                
+                // Apply number formatting to currency columns (columns 3-8)
+                if (R >= 12 && (C >= 3 && C <= 8)) {
+                    ws[cell_ref].s.numFmt = '#,##0.00';
+                }
+                
+                // Apply center alignment to payment number, year, and month
+                if (R >= 12 && (C === 0 || C === 1 || C === 2)) {
+                    ws[cell_ref].s.alignment = { horizontal: 'center' };
+                }
+            }
+        }
+        
+        // Set column widths for better readability
+        ws['!cols'] = [
+            {wch: 10}, // Payment #
+            {wch: 8},  // Year
+            {wch: 8},  // Month
+            {wch: 14}, // Payment
+            {wch: 14}, // Interest
+            {wch: 14}, // Principal
+            {wch: 12}, // Bank Fee
+            {wch: 14}, // Total
+            {wch: 16}  // Balance
+        ];
+        
+        // Add auto-filter to header row (starting from actual data headers)
+        ws['!autofilter'] = {ref: XLSX.utils.encode_range({s:{r:11, c:0}, e:{r:11, c:8}})};
+        
+        XLSX.utils.book_append_sheet(wb, ws, "Schedule");
+        
+        XLSX.writeFile(wb, `Bond_Schedule_${result.name.replace(/[^a-zA-Z0-9]/g, '_')}_${new Date().toISOString().slice(0,10)}.xlsx`);
+    }
+
+    function exportYearlySummary() {
+        const result = calculationResults[selectedOption];
+        if (!result) return;
+        
+        // Calculate yearly totals (excluding Month 0)
+        const yearlyTotals = {};
+        result.payments.forEach(payment => {
+            if (payment.period > 0) { // Skip Month 0
+                const year = payment.year;
+                if (!yearlyTotals[year]) {
+                    yearlyTotals[year] = {
+                        interest: 0,
+                        principal: 0,
+                        fees: 0,
+                        payments: 0,
+                        startBalance: payment.balance + payment.principal,
+                        endBalance: payment.balance
+                    };
+                }
+                yearlyTotals[year].interest += payment.interest;
+                yearlyTotals[year].principal += payment.principal;
+                yearlyTotals[year].fees += payment.fee;
+                yearlyTotals[year].payments++;
+                yearlyTotals[year].endBalance = payment.balance;
+            }
+        });
+        
+        const wb = XLSX.utils.book_new();
+        const yearlyData = [
+            ["YEARLY SUMMARY - " + result.name],
+            ["Website: https://giftnhlenyama.co.za/"],
+            ["Generated: " + new Date().toLocaleString()],
+            ["Initiation Fee: R " + formatNumber(result.initiationFee) + " (" + (result.isInitiationFeeCapitalised ? "Capitalised" : "Paid") + ")"],
+            ["Loan Amount: R " + formatNumber(result.loanAmount) + (result.isInitiationFeeCapitalised ? " (+R" + formatNumber(result.initiationFee) + " capitalised)" : "")],
+            [""],
+            ["Year", "Payments", "Start Balance", "Interest", "Principal", "Bank Fees", "Total Paid", "End Balance"]
+        ];
+        
+        Object.keys(yearlyTotals).sort((a, b) => a - b).forEach(year => {
+            const data = yearlyTotals[year];
+            yearlyData.push([
+                `Year ${year}`,
+                data.payments,
+                data.startBalance,
+                data.interest,
+                data.principal,
+                data.fees,
+                data.interest + data.principal + data.fees,
+                data.endBalance
+            ]);
+        });
+        
+        // Add totals row
+        yearlyData.push([""]);
+        yearlyData.push(["TOTALS", 
+            result.totalPeriods,
+            "",
+            result.totalInterest,
+            result.loanAmount + (result.isInitiationFeeCapitalised ? result.initiationFee : 0),
+            result.totalFees - result.initiationFee,
+            result.totalCost - result.loanAmount,
+            "Paid Off"
+        ]);
+        
+        const ws = XLSX.utils.aoa_to_sheet(yearlyData);
+        
+        // Apply Arial Narrow font style to all cells
+        const range = XLSX.utils.decode_range(ws['!ref']);
+        for (let R = range.s.r; R <= range.e.r; ++R) {
+            for (let C = range.s.c; C <= range.e.c; ++C) {
+                const cell_address = {c: C, r: R};
+                const cell_ref = XLSX.utils.encode_cell(cell_address);
+                
+                if (!ws[cell_ref]) continue;
+                
+                // Apply Arial Narrow font
+                ws[cell_ref].s = {
+                    font: {
+                        name: 'Arial Narrow',
+                        sz: 11
+                    }
+                };
+                
+                // Apply bold style to header rows (0-5)
+                if (R <= 5) {
+                    ws[cell_ref].s.font.bold = true;
+                }
+                
+                // Apply bold style to column headers (row 6)
+                if (R === 6) {
+                    ws[cell_ref].s.font.bold = true;
+                    ws[cell_ref].s.alignment = { horizontal: 'center' };
+                }
+                
+                // Apply bold style to totals row
+                const lastRow = yearlyData.length - 1;
+                if (R === lastRow) {
+                    ws[cell_ref].s.font.bold = true;
+                    ws[cell_ref].s.fill = {
+                        fgColor: {rgb: "E6E6E6"}
+                    };
+                }
+                
+                // Apply number formatting to currency columns (columns 2-7)
+                if (R >= 7 && (C >= 2 && C <= 7)) {
+                    ws[cell_ref].s.numFmt = '#,##0.00';
+                }
+                
+                // Apply center alignment to payments column
+                if (R >= 7 && C === 1) {
+                    ws[cell_ref].s.alignment = { horizontal: 'center' };
+                }
+            }
+        }
+        
+        // Set column widths for better readability
+        ws['!cols'] = [
+            {wch: 12}, // Year
+            {wch: 10}, // Payments
+            {wch: 16}, // Start Balance
+            {wch: 16}, // Interest
+            {wch: 16}, // Principal
+            {wch: 14}, // Bank Fees
+            {wch: 16}, // Total Paid
+            {wch: 16}  // End Balance
+        ];
+        
+        XLSX.utils.book_append_sheet(wb, ws, "Yearly Summary");
+        
+        XLSX.writeFile(wb, `Bond_Yearly_Summary_${result.name.replace(/[^a-zA-Z0-9]/g, '_')}_${new Date().toISOString().slice(0,10)}.xlsx`);
+    }
+
+    // Initialize
+    window.onload = function() {
+        resetAll();
+        // Don't auto-calculate, wait for user to click Calculate
+    };
+</script>
+</body>
+</html>
